@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "contentDir": "content",
+  "articlesDir": "content/articles",
+  "manifestPath": "config/migration-manifest.json",
+  "rootDocs": ["README.md", "CHANGELOG.md"],
+  "articleExtension": ".md",
+  "slugPattern": "^[a-z0-9\\u4e00-\\u9fff]+(?:-[a-z0-9\\u4e00-\\u9fff]+)*$",
+  "checksumAlgorithm": "sha256"
+}
