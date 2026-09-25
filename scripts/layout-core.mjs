@@ -83,3 +83,56 @@ export async function loadConfig(root = ROOT) {
   return { ...config, slugRegExp: slugPattern };
 }
 
+export async function loadManifest(root = ROOT, config) {
+  const resolvedConfig = config ?? (await loadConfig(root));
+  const manifest = await readJson(join(root, resolvedConfig.manifestPath));
+  if (manifest?.schemaVersion !== 1) {
+    throw new LayoutError('UNSUPPORTED_SCHEMA', 'Migration manifest requires schemaVersion 1', {
+      schemaVersion: manifest?.schemaVersion,
+    });
+  }
+  if (!Array.isArray(manifest.entries) || manifest.entries.length === 0) {
+    throw new LayoutError('EMPTY_MANIFEST', 'Migration manifest must contain at least one entry');
+  }
+  if (manifest.entryCount !== manifest.entries.length) {
+    throw new LayoutError('COUNT_MISMATCH', 'manifest.entryCount does not match entries.length', {
+      declared: manifest.entryCount,
+      actual: manifest.entries.length,
+    });
+  }
+  const seenSlugs = new Set();
+  const seenOrigins = new Set();
+  for (const [index, entry] of manifest.entries.entries()) {
+    const label = `manifest.entries[${index}]`;
+    assertSafeRelativePath(entry.originalPath, `${label}.originalPath`);
+    assertSafeRelativePath(entry.destinationPath, `${label}.destinationPath`);
+    assertSlug(entry.slug, resolvedConfig.slugRegExp);
+    if (!/^[a-f0-9]{64}$/.test(entry.sha256 ?? '')) {
+      throw new LayoutError('INVALID_CHECKSUM', `${label}.sha256 must be a 64-char hex digest`, {
+        entry: label,
+      });
+    }
+    if (!Number.isInteger(entry.bytes) || entry.bytes < 0) {
+      throw new LayoutError('INVALID_SIZE', `${label}.bytes must be a non-negative integer`, { entry: label });
+    }
+    if (seenSlugs.has(entry.slug)) {
+      throw new LayoutError('DUPLICATE_SLUG', `Duplicate slug in manifest: ${entry.slug}`, { slug: entry.slug });
+    }
+    if (seenOrigins.has(entry.originalPath)) {
+      throw new LayoutError('DUPLICATE_PATH', `Duplicate originalPath in manifest: ${entry.originalPath}`, {
+        originalPath: entry.originalPath,
+      });
+    }
+    seenSlugs.add(entry.slug);
+    seenOrigins.add(entry.originalPath);
+    const expectedDest = `${resolvedConfig.articlesDir}/${entry.slug}${resolvedConfig.articleExtension}`;
+    if (entry.destinationPath !== expectedDest) {
+      throw new LayoutError('PATH_MISMATCH', `${label}.destinationPath must be ${expectedDest}`, {
+        expected: expectedDest,
+        actual: entry.destinationPath,
+      });
+    }
+  }
+  return manifest;
+}
+
