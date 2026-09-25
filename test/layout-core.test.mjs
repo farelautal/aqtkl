@@ -66,3 +66,79 @@ test('assertSlug enforces configured slug pattern', () => {
     assert.throws(() => assertSlug(bad, pattern), LayoutError);
   }
 });
+
+test('loadConfig and loadManifest reject invalid schema, JSON and duplicates', async () => {
+  const { root, manifest } = await fixtureRoot();
+  try {
+    assert.equal((await loadConfig(root)).schemaVersion, 1);
+    assert.equal((await loadManifest(root)).entryCount, 1);
+    await writeFile(join(root, 'config', 'layout.json'), '{not json');
+    await assert.rejects(() => loadConfig(root), (err) => err.code === 'INVALID_JSON');
+    await copyFile(join(import.meta.dirname, '..', 'config', 'layout.json'), join(root, 'config', 'layout.json'));
+
+    await writeFile(join(root, 'config', 'migration-manifest.json'), JSON.stringify({ ...manifest, schemaVersion: 99 }));
+    await assert.rejects(() => loadManifest(root), (err) => err.code === 'UNSUPPORTED_SCHEMA');
+
+    const duplicate = { ...manifest, entryCount: 2, entries: [manifest.entries[0], manifest.entries[0]] };
+    await writeFile(join(root, 'config', 'migration-manifest.json'), JSON.stringify(duplicate));
+    await assert.rejects(() => loadManifest(root), (err) => err.code === 'DUPLICATE_SLUG');
+
+    const badDest = { ...manifest, entries: [{ ...manifest.entries[0], destinationPath: '../escape.md' }] };
+    await writeFile(join(root, 'config', 'migration-manifest.json'), JSON.stringify(badDest));
+    await assert.rejects(() => loadManifest(root), (err) => err.code === 'UNSAFE_PATH');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('verifyLayout detects missing, modified, and unmanaged files', async () => {
+  const { root, slug, body } = await fixtureRoot();
+  try {
+    assert.equal((await verifyLayout(root)).ok, true);
+
+    await writeFile(join(root, 'content', 'articles', `${slug}.md`), `${body}mismatch`);
+    let result = await verifyLayout(root);
+    assert.equal(result.ok, false);
+    assert.ok(result.issues.some((i) => i.code === 'CHECKSUM_MISMATCH'));
+    assert.ok(result.issues.some((i) => i.code === 'SIZE_MISMATCH'));
+
+    await writeFile(join(root, 'content', 'articles', `${slug}.md`), body);
+    await writeFile(join(root, 'content', 'articles', 'extra.md'), 'extra');
+    result = await verifyLayout(root);
+    assert.ok(result.issues.some((i) => i.code === 'UNMANAGED_ARTICLE'));
+    await rm(join(root, 'content', 'articles', 'extra.md'));
+
+    await rm(join(root, 'content', 'articles', `${slug}.md`));
+    result = await verifyLayout(root);
+    assert.ok(result.issues.some((i) => i.code === 'MISSING_ARTICLE'));
+
+    await writeFile(join(root, 'content', 'articles', `${slug}.md`), body);
+    await rm(join(root, 'README.md'));
+    result = await verifyLayout(root);
+    assert.ok(result.issues.some((i) => i.code === 'MISSING_ROOT_DOC'));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('rollback supports dry-run, restores original paths and guards conflicts', async () => {
+  const { root, manifest } = await fixtureRoot();
+  try {
+    const dry = await rollback(root, { dryRun: true });
+    assert.equal(dry.count, 1);
+    assert.equal((await readdir(root)).includes(manifest.entries[0].originalPath), false);
+
+    const done = await rollback(root);
+    assert.equal(done.count, 1);
+    assert.deepEqual(await readFile(join(root, manifest.entries[0].originalPath)), Buffer.from('line1\nline2\n'));
+
+    await assert.rejects(() => rollback(root), (err) => err.code === 'DESTINATION_EXISTS');
+    const forced = await rollback(root, { force: true });
+    assert.equal(forced.count, 1);
+
+    await writeFile(join(root, manifest.entries[0].destinationPath), 'tampered');
+    await assert.rejects(() => rollback(root, { force: true }), (err) => err.code === 'CHECKSUM_MISMATCH');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
