@@ -136,3 +136,67 @@ export async function loadManifest(root = ROOT, config) {
   return manifest;
 }
 
+export async function fileExists(filePath) {
+  try {
+    const info = await stat(filePath);
+    return info.isFile();
+  } catch (err) {
+    if (err.code === 'ENOENT') return false;
+    throw new LayoutError('IO_STAT_FAILED', `Cannot stat ${relative(ROOT, filePath)}: ${err.message}`, {
+      path: filePath,
+      cause: err.code,
+    });
+  }
+}
+
+export async function verifyLayout(root = ROOT) {
+  const config = await loadConfig(root);
+  const manifest = await loadManifest(root, config);
+  const issues = [];
+  const articlesDir = join(root, config.articlesDir);
+  let actualFiles;
+  try {
+    actualFiles = (await readdir(articlesDir)).filter((name) => name.endsWith(config.articleExtension));
+  } catch (err) {
+    throw new LayoutError('MISSING_ARTICLES_DIR', `Cannot read ${config.articlesDir}: ${err.message}`, {
+      cause: err.code,
+    });
+  }
+  const expectedNames = new Set(manifest.entries.map((entry) => `${entry.slug}${config.articleExtension}`));
+  for (const name of actualFiles) {
+    if (!expectedNames.has(name)) {
+      issues.push({ code: 'UNMANAGED_ARTICLE', path: `${config.articlesDir}/${name}` });
+    }
+  }
+  const verified = [];
+  for (const entry of manifest.entries) {
+    const dest = join(root, entry.destinationPath);
+    if (!(await fileExists(dest))) {
+      issues.push({ code: 'MISSING_ARTICLE', path: entry.destinationPath, slug: entry.slug });
+      continue;
+    }
+    const buffer = await readFile(dest);
+    const digest = sha256(buffer);
+    const lineCount = buffer.toString('utf8').split(/\r?\n/).length - (buffer.toString('utf8').endsWith('\n') ? 1 : 0);
+    if (digest !== entry.sha256) {
+      issues.push({ code: 'CHECKSUM_MISMATCH', path: entry.destinationPath, expected: entry.sha256, actual: digest });
+    }
+    if (buffer.length !== entry.bytes) {
+      issues.push({ code: 'SIZE_MISMATCH', path: entry.destinationPath, expected: entry.bytes, actual: buffer.length });
+    }
+    if (lineCount !== entry.lineCount) {
+      issues.push({ code: 'LINE_MISMATCH', path: entry.destinationPath, expected: entry.lineCount, actual: lineCount });
+    }
+    if (dirname(entry.originalPath) !== '.') {
+      issues.push({ code: 'NON_ROOT_ORIGIN', path: entry.originalPath });
+    }
+    verified.push(entry.slug);
+  }
+  for (const doc of config.rootDocs) {
+    assertSafeRelativePath(doc, 'config.rootDocs[]');
+    if (!(await fileExists(join(root, doc)))) {
+      issues.push({ code: 'MISSING_ROOT_DOC', path: doc });
+    }
+  }
+  return { ok: issues.length === 0, issues, verified, entryCount: manifest.entries.length };
+}
