@@ -1,0 +1,16 @@
+{
+  "name": "manbo-column-archive",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Structured archive of legacy markdown articles with a verifiable migration manifest.",
+  "scripts": {
+    "verify": "node scripts/verify-layout.mjs",
+    "rollback": "node scripts/rollback.mjs",
+    "rollback:dry-run": "node scripts/rollback.mjs --dry-run",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
