@@ -200,3 +200,40 @@ export async function verifyLayout(root = ROOT) {
   }
   return { ok: issues.length === 0, issues, verified, entryCount: manifest.entries.length };
 }
+
+export async function rollback(root = ROOT, { dryRun = false, force = false } = {}) {
+  const config = await loadConfig(root);
+  const manifest = await loadManifest(root, config);
+  const plan = [];
+  for (const entry of manifest.entries) {
+    const dest = join(root, entry.destinationPath);
+    const origin = join(root, entry.originalPath);
+    if (!(await fileExists(dest))) {
+      throw new LayoutError('MISSING_ARTICLE', `Cannot restore ${entry.originalPath}: ${entry.destinationPath} is missing`, {
+        destinationPath: entry.destinationPath,
+      });
+    }
+    const buffer = await readFile(dest);
+    const digest = sha256(buffer);
+    if (digest !== entry.sha256) {
+      throw new LayoutError('CHECKSUM_MISMATCH', `Refusing to restore modified article ${entry.destinationPath}`, {
+        expected: entry.sha256,
+        actual: digest,
+      });
+    }
+    const originExists = await fileExists(origin);
+    if (originExists && !force) {
+      throw new LayoutError('DESTINATION_EXISTS', `Refusing to overwrite ${entry.originalPath} (use --force)`, {
+        originalPath: entry.originalPath,
+      });
+    }
+    plan.push({ from: entry.destinationPath, to: entry.originalPath, bytes: buffer.length, sha256: digest });
+  }
+  if (!dryRun) {
+    for (const entry of manifest.entries) {
+      const buffer = await readFile(join(root, entry.destinationPath));
+      await writeFile(join(root, entry.originalPath), buffer);
+    }
+  }
+  return { dryRun, restored: plan, count: plan.length };
+}
