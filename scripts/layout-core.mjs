@@ -49,3 +49,37 @@ export function assertSafeRelativePath(value, field) {
   }
   return normalized;
 }
+
+export function assertSlug(slug, pattern) {
+  if (typeof slug !== 'string' || !pattern.test(slug)) {
+    throw new LayoutError('INVALID_SLUG', `Invalid article slug: ${String(slug)}`, { slug });
+  }
+  return slug;
+}
+
+export function sha256(buffer) {
+  return createHash('sha256').update(buffer).digest('hex');
+}
+
+export async function loadConfig(root = ROOT) {
+  const config = await readJson(join(root, 'config', 'layout.json'));
+  if (config?.schemaVersion !== 1) {
+    throw new LayoutError('UNSUPPORTED_SCHEMA', 'config/layout.json requires schemaVersion 1', {
+      schemaVersion: config?.schemaVersion,
+    });
+  }
+  assertSafeRelativePath(config.contentDir, 'config.contentDir');
+  assertSafeRelativePath(config.articlesDir, 'config.articlesDir');
+  assertSafeRelativePath(config.manifestPath, 'config.manifestPath');
+  if (!Array.isArray(config.rootDocs)) {
+    throw new LayoutError('INVALID_CONFIG', 'config.rootDocs must be an array');
+  }
+  let slugPattern;
+  try {
+    slugPattern = new RegExp(config.slugPattern);
+  } catch (err) {
+    throw new LayoutError('INVALID_CONFIG', `Invalid config.slugPattern: ${err.message}`);
+  }
+  return { ...config, slugRegExp: slugPattern };
+}
+
