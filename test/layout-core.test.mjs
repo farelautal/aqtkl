@@ -58,3 +58,11 @@ test('assertSafeRelativePath rejects absolute, traversal, empty and null-byte pa
     assert.throws(() => assertSafeRelativePath(bad, 'p'), LayoutError);
   }
 });
+
+test('assertSlug enforces configured slug pattern', () => {
+  const pattern = /^[a-z0-9\u4e00-\u9fff]+(?:-[a-z0-9\u4e00-\u9fff]+)*$/;
+  assert.equal(assertSlug('2026专家指南-娱乐中心-大厅welcome-曼波专栏', pattern), '2026专家指南-娱乐中心-大厅welcome-曼波专栏');
+  for (const bad of ['Bad Slug', 'a--b', 'a/b', '', null]) {
+    assert.throws(() => assertSlug(bad, pattern), LayoutError);
+  }
+});
