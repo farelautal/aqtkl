@@ -22,3 +22,22 @@
     └── articles/                   # 10 篇稳定 slug 的文章
 ```
 
+## 稳定 Slug 规则
+
+每篇文章以 `content/articles/<slug>.md` 存放。slug 由原文件名（不含 `.md`）生成：将中文冒号 `：` 替换为 `-`，移除其他标点与空白，其余字母、数字、汉字与连字符保留并转小写。slug 需匹配 `config/layout.json` 中的 `slugPattern`，且在清单中唯一。
+
+## 清单字段（`config/migration-manifest.json`）
+
+| 字段 | 说明 |
+| --- | --- |
+| `schemaVersion` | 清单格式版本，当前为 `1` |
+| `generatedOn` | 清单生成日期（`2026-10-20`） |
+| `entryCount` | 条目数量，须与 `entries.length` 一致 |
+| `entries[].originalPath` | 迁移前仓库根目录下的原始文件名 |
+| `entries[].destinationPath` | 迁移后的相对路径，形如 `content/articles/<slug>.md` |
+| `entries[].slug` | 稳定文章标识 |
+| `entries[].sha256` | 文章正文 SHA-256 摘要 |
+| `entries[].bytes` | 文件字节数 |
+| `entries[].lineCount` | 文件行数 |
+| `entries[].status` | 迁移状态，基线为 `moved` |
+
