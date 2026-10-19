@@ -54,3 +54,13 @@ npm run rollback         # 按清单把文章还原到仓库根目录
 
 `verify` 会检查：配置与清单 schema、路径安全性（禁止绝对路径与 `..` 穿越）、slug 格式与唯一性、目标文件存在性、SHA-256/字节数/行数一致性、是否存在未登记的文章文件，以及根文档是否齐备。
 
+## 回滚步骤
+
+回滚会依据 `config/migration-manifest.json` 将 `content/articles/` 下的文章复制回根目录的原始文件名，并先验证每篇文章的 SHA-256，内容与清单不符时会拒绝执行，避免误覆盖修改后的文件。
+
+1. 先运行 `npm run rollback:dry-run` 确认待还原清单。
+2. 若根目录已存在同名文件且希望覆盖，显式使用 `node scripts/rollback.mjs --force`；默认会拒绝覆盖并报 `DESTINATION_EXISTS`。
+3. 运行 `npm run rollback` 完成还原，并检查根目录 10 个原始 `.md` 文件已恢复。
+4. 如需回到新布局，将还原后的原始文件重新按清单中的 `destinationPath` 放回 `content/articles/`，然后执行 `npm run verify`。
+
+回滚脚本不会删除 `content/articles/` 中的文件或修改配置与清单；它是非破坏性的复制还原操作。
