@@ -41,3 +41,16 @@
 | `entries[].lineCount` | 文件行数 |
 | `entries[].status` | 迁移状态，基线为 `moved` |
 
+## 使用方法
+
+需要 Node.js 20 及以上版本（当前使用 Node.js 22 原生 ESM，无需安装第三方依赖）。
+
+```bash
+npm test                 # 运行全部单元测试
+npm run verify           # 校验目录布局、清单一致性与正文校验和
+npm run rollback:dry-run # 预览回滚，不写文件
+npm run rollback         # 按清单把文章还原到仓库根目录
+```
+
+`verify` 会检查：配置与清单 schema、路径安全性（禁止绝对路径与 `..` 穿越）、slug 格式与唯一性、目标文件存在性、SHA-256/字节数/行数一致性、是否存在未登记的文章文件，以及根文档是否齐备。
+
