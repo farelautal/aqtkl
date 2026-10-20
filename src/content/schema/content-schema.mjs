@@ -31,3 +31,36 @@ export async function loadContentSchema(schemaPath = join(ROOT, CONTENT_SCHEMA_P
   validateSchemaDefinition(schema);
   return schema;
 }
+
+export function validateSchemaDefinition(schema) {
+  if (!schema || typeof schema !== 'object' || Array.isArray(schema)) {
+    throw new ContentSchemaError('INVALID_SCHEMA', 'Content schema must be a JSON object');
+  }
+  if (schema.schemaVersion !== 1) {
+    throw new ContentSchemaError('UNSUPPORTED_SCHEMA', 'Content schema requires schemaVersion 1', {
+      schemaVersion: schema?.schemaVersion,
+    });
+  }
+  if (typeof schema.frontmatterDelimiter !== 'string' || schema.frontmatterDelimiter.length === 0) {
+    throw new ContentSchemaError('INVALID_SCHEMA', 'Content schema requires a non-empty frontmatterDelimiter');
+  }
+  if (!schema.fields || typeof schema.fields !== 'object' || Array.isArray(schema.fields)) {
+    throw new ContentSchemaError('INVALID_SCHEMA', 'Content schema requires a fields object');
+  }
+  for (const [name, rule] of Object.entries(schema.fields)) {
+    if (!rule || typeof rule !== 'object' || !['string', 'array'].includes(rule.type)) {
+      throw new ContentSchemaError('INVALID_SCHEMA', `Invalid rule for schema field ${name}`);
+    }
+    if (rule.pattern) {
+      try {
+        new RegExp(rule.pattern);
+      } catch (err) {
+        throw new ContentSchemaError('INVALID_SCHEMA', `Invalid pattern for ${name}: ${err.message}`);
+      }
+    }
+    if (rule.type === 'array' && (!rule.items || typeof rule.items !== 'object')) {
+      throw new ContentSchemaError('INVALID_SCHEMA', `Array field ${name} requires an items rule`);
+    }
+  }
+  return schema;
+}
