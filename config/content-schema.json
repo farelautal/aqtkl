@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "description": "Required YAML frontmatter schema for articles under content/articles/.",
+  "frontmatterDelimiter": "---",
+  "fields": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "category": {
+      "type": "string",
+      "required": true,
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "publish_date": {
+      "type": "string",
+      "required": true,
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "slug": {
+      "type": "string",
+      "required": true,
+      "pattern": "^[a-z0-9\\u4e00-\\u9fff]+(?:-[a-z0-9\\u4e00-\\u9fff]+)*$"
+    },
+    "tags": {
+      "type": "array",
+      "required": true,
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60,
+        "unique": true
+      }
+    },
+    "source_filename": {
+      "type": "string",
+      "required": true,
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^[^/\\\\]+\\.md$"
+    }
+  },
+  "additionalFields": "reject"
+}
