@@ -77,3 +77,22 @@ export function isValidCalendarDate(value) {
   );
 }
 
+export function validateScalar(value, rule, field, issues) {
+  if (typeof value !== 'string') {
+    issues.push({ code: 'INVALID_TYPE', field, expected: rule.type });
+    return;
+  }
+  if (rule.minLength != null && value.length < rule.minLength) {
+    issues.push({ code: 'TOO_SHORT', field, minLength: rule.minLength });
+  }
+  if (rule.maxLength != null && value.length > rule.maxLength) {
+    issues.push({ code: 'TOO_LONG', field, maxLength: rule.maxLength });
+  }
+  if (rule.pattern && !new RegExp(rule.pattern).test(value)) {
+    issues.push({ code: 'PATTERN_MISMATCH', field, pattern: rule.pattern });
+  }
+  if (rule.format === 'date' && !isValidCalendarDate(value)) {
+    issues.push({ code: 'INVALID_DATE', field, value });
+  }
+}
+
