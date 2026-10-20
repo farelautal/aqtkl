@@ -96,3 +96,47 @@ export function validateScalar(value, rule, field, issues) {
   }
 }
 
+export function validateMetadata(metadata, schema) {
+  const issues = [];
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+    throw new ContentSchemaError('INVALID_METADATA', 'Frontmatter must deserialize to a mapping object');
+  }
+  const rules = schema.fields;
+  const known = new Set(Object.keys(rules));
+  for (const key of Object.keys(metadata)) {
+    if (!known.has(key)) {
+      issues.push({ code: 'UNKNOWN_FIELD', field: key });
+    }
+  }
+  for (const [name, rule] of Object.entries(rules)) {
+    const value = metadata[name];
+    if (value === undefined || value === null || value === '') {
+      if (rule.required) issues.push({ code: 'MISSING_FIELD', field: name });
+      continue;
+    }
+    if (rule.type === 'string') {
+      validateScalar(value, rule, name, issues);
+      continue;
+    }
+    if (!Array.isArray(value)) {
+      issues.push({ code: 'INVALID_TYPE', field: name, expected: 'array' });
+      continue;
+    }
+    if (rule.minItems != null && value.length < rule.minItems) {
+      issues.push({ code: 'TOO_FEW_ITEMS', field: name, minItems: rule.minItems });
+    }
+    if (rule.maxItems != null && value.length > rule.maxItems) {
+      issues.push({ code: 'TOO_MANY_ITEMS', field: name, maxItems: rule.maxItems });
+    }
+    const seen = new Set();
+    for (const [index, item] of value.entries()) {
+      const label = `${name}[${index}]`;
+      validateScalar(item, rule.items, label, issues);
+      if (rule.items.unique && typeof item === 'string') {
+        if (seen.has(item)) issues.push({ code: 'DUPLICATE_ITEM', field: label, value: item });
+        seen.add(item);
+      }
+    }
+  }
+  return { ok: issues.length === 0, metadata, issues };
+}
