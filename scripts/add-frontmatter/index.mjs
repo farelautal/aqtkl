@@ -147,3 +147,25 @@ export function parseCliArgs(argv) {
     root: ROOT,
   };
 }
+
+if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1].replace(/\\/g, '/')}`).href) {
+  try {
+    const options = parseCliArgs(process.argv.slice(2));
+    const result = await addFrontmatter(options.root, options);
+    const verb = options.check ? 'Checked' : options.dryRun ? 'Would migrate' : 'Migrated';
+    console.log(`${verb} ${result.count} article(s) against config/content-schema.json.`);
+    for (const item of result.articles) {
+      console.log(`  ${item.status.padEnd(10)} ${item.path} (${item.metadata.publish_date}, ${item.metadata.slug})`);
+    }
+  } catch (err) {
+    if (err instanceof ContentSchemaError || err instanceof FrontmatterParseError) {
+      console.error(`${err.code}: ${err.message}`);
+      if (err.details?.issues) {
+        for (const issue of err.details.issues) console.error(`  - ${issue.code}: ${issue.field}`);
+      }
+    } else {
+      console.error(err);
+    }
+    process.exitCode = 1;
+  }
+}
