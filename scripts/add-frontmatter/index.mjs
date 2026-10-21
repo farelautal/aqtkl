@@ -33,3 +33,9 @@ export function extractPublishDate(body) {
   }
   return null;
 }
+
+export function countLines(text) {
+  const normalized = text.replace(/\r\n/g, '\n');
+  return normalized.split('\n').length - (normalized.endsWith('\n') ? 1 : 0);
+}
+
