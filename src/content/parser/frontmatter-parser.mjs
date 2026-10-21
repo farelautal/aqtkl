@@ -85,3 +85,56 @@ export function parseScalarToken(raw) {
   return token;
 }
 
+export function parseFrontmatterYaml(yamlLines) {
+  const metadata = Object.create(null);
+  let index = 0;
+  while (index < yamlLines.length) {
+    const line = yamlLines[index];
+    if (line.trim() === '' || line.trim().startsWith('#')) {
+      index += 1;
+      continue;
+    }
+    const match = /^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.*)$/.exec(line);
+    if (!match) {
+      throw new FrontmatterParseError('INVALID_FRONTMATTER_LINE', `Malformed frontmatter line: ${line}`, {
+        line: index + 2,
+      });
+    }
+    const [, key, rawValue] = match;
+    if (Object.prototype.hasOwnProperty.call(metadata, key)) {
+      throw new FrontmatterParseError('DUPLICATE_FIELD', `Duplicate frontmatter field: ${key}`, { field: key });
+    }
+    if (rawValue.trim() === '[]') {
+      metadata[key] = [];
+    } else if (rawValue.trim() === '[') {
+      const items = [];
+      index += 1;
+      while (index < yamlLines.length && yamlLines[index].trim() !== ']') {
+        const itemLine = yamlLines[index].trim();
+        const itemMatch = /^-\s*(.*)$/.exec(itemLine);
+        if (!itemMatch) {
+          throw new FrontmatterParseError('INVALID_TAG_LINE', `Malformed array item in ${key}: ${itemLine}`, {
+            field: key,
+            line: index + 2,
+          });
+        }
+        items.push(parseScalarToken(itemMatch[1]));
+        index += 1;
+      }
+      if (index >= yamlLines.length) {
+        throw new FrontmatterParseError('UNCLOSED_TAG_LIST', `Missing closing "]" for ${key}`, { field: key });
+      }
+      metadata[key] = items;
+      index += 1;
+      continue;
+    } else if (rawValue.trim().startsWith('[') && rawValue.trim().endsWith(']')) {
+      const inner = rawValue.trim().slice(1, -1).trim();
+      metadata[key] = inner === '' ? [] : inner.split(',').map((part) => parseScalarToken(part));
+    } else {
+      metadata[key] = parseScalarToken(rawValue);
+    }
+    index += 1;
+  }
+  return { ...metadata };
+}
+
