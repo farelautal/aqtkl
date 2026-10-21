@@ -134,3 +134,16 @@ export async function addFrontmatter(root = ROOT, { dryRun = false, check = fals
   }
   return { ok: true, check, dryRun, count: report.length, articles: report };
 }
+
+export async function checkFrontmatter(root = ROOT, { schemaPath } = {}) {
+  return addFrontmatter(root, { check: true, schemaPath });
+}
+
+export function parseCliArgs(argv) {
+  const args = new Set(argv);
+  return {
+    dryRun: args.has('--dry-run'),
+    check: args.has('--check'),
+    root: ROOT,
+  };
+}
