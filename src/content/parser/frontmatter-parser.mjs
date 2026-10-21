@@ -138,3 +138,53 @@ export function parseFrontmatterYaml(yamlLines) {
   return { ...metadata };
 }
 
+export function parseArticle(raw, { schema, sourceFilename } = {}) {
+  const activeSchema = schema ?? contentSchemaCache;
+  if (!activeSchema) {
+    throw new FrontmatterParseError('SCHEMA_NOT_LOADED', 'Call loadArticleSchema() or pass a schema to parseArticle');
+  }
+  let parts;
+  try {
+    parts = splitFrontmatter(raw, activeSchema.frontmatterDelimiter);
+  } catch (err) {
+    if (err instanceof FrontmatterParseError) throw err;
+    throw new FrontmatterParseError('PARSE_FAILED', err.message);
+  }
+  const metadata = parseFrontmatterYaml(parts.yamlLines);
+  const result = validateMetadata(metadata, activeSchema);
+  if (!result.ok) {
+    const first = result.issues[0];
+    throw new FrontmatterParseError(
+      first.code,
+      `Invalid frontmatter ${first.field}: ${first.code}`,
+      { issues: result.issues },
+    );
+  }
+  assertSlug(metadata.slug, new RegExp(activeSchema.fields.slug.pattern));
+  assertSafeRelativePath(metadata.source_filename, 'source_filename');
+  if (sourceFilename && basename(sourceFilename) !== metadata.source_filename) {
+    throw new FrontmatterParseError('FILENAME_MISMATCH', `source_filename does not match ${sourceFilename}`, {
+      expected: basename(sourceFilename),
+      actual: metadata.source_filename,
+    });
+  }
+  return {
+    metadata: {
+      title: metadata.title,
+      category: metadata.category,
+      publish_date: metadata.publish_date,
+      slug: metadata.slug,
+      tags: [...metadata.tags],
+      source_filename: metadata.source_filename,
+    },
+    body: parts.body,
+  };
+}
+
+let contentSchemaCache = null;
+
+export async function loadArticleSchema(schemaPath) {
+  contentSchemaCache = await loadContentSchema(schemaPath);
+  return contentSchemaCache;
+}
+
