@@ -188,3 +188,55 @@ export async function loadArticleSchema(schemaPath) {
   return contentSchemaCache;
 }
 
+export function deriveFrontmatterFromLegacy(sourceFilename, firstLine, publishDate) {
+  const stem = sourceFilename.replace(/\.md$/, '').replace(/：/g, '-');
+  const parts = stem.split('-');
+  if (parts.length < 3) {
+    throw new FrontmatterParseError('INVALID_FILENAME', `Cannot derive metadata from ${sourceFilename}`);
+  }
+  const [yearPart, category, ...rest] = parts;
+  if (!/^\d{4}$/.test(yearPart)) {
+    throw new FrontmatterParseError('INVALID_FILENAME', `Filename must start with a 4-digit year: ${sourceFilename}`);
+  }
+  const titleMatch = /^【网:\s*[^】]+】(.+?)【网:\s*[^】]+】\s*$/.exec(firstLine ?? '');
+  const title = titleMatch?.[1] ?? rest.slice(0, -1).join('-');
+  const slug = normalizeSlug(stem);
+  const tags = [category, yearPart, '曼波专栏'];
+  return {
+    title,
+    category,
+    publish_date: publishDate,
+    slug,
+    tags,
+    source_filename: sourceFilename,
+  };
+}
+
+export function serializeFrontmatter(metadata, delimiter = '---') {
+  const fields = {};
+  for (const key of FRONTMATTER_FIELDS) {
+    if (metadata[key] === undefined) {
+      throw new FrontmatterParseError('MISSING_FIELD', `Cannot serialize frontmatter without ${key}`, { field: key });
+    }
+    fields[key] = metadata[key];
+  }
+  const quote = (value) => `"${String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+  const lines = [delimiter];
+  lines.push(`title: ${quote(fields.title)}`);
+  lines.push(`category: ${quote(fields.category)}`);
+  lines.push(`publish_date: ${quote(fields.publish_date)}`);
+  lines.push(`slug: ${quote(fields.slug)}`);
+  lines.push('tags:');
+  for (const tag of fields.tags) lines.push(`  - ${quote(tag)}`);
+  lines.push(`source_filename: ${quote(fields.source_filename)}`);
+  lines.push(delimiter);
+  return lines.join('\n');
+}
+
+export function withFrontmatter(raw, metadata, delimiter = '---') {
+  return `${serializeFrontmatter(metadata, delimiter)}\n${raw.replace(/^\uFEFF/, '')}`;
+}
+
+export const DEFAULT_ARTICLES_DIR = 'content/articles';
+
+export { ROOT };
