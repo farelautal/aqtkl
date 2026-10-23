@@ -27,3 +27,58 @@ export function isWindowsReservedName(name) {
 }
 
 /** Normalize separators and detect hostile relative paths; returns POSIX-style path. */
+export function assertSafeRelativePath(value, field = 'path') {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new PathSafetyError('INVALID_PATH', `${field} must be a non-empty string`, {
+      field,
+      value,
+      hint: 'Provide a relative path with at least one segment.',
+    });
+  }
+  if (containsControlChars(value)) {
+    throw new PathSafetyError('UNSAFE_PATH', `${field} contains control characters or a null byte`, {
+      field,
+      value,
+      hint: 'Remove control characters and null bytes from the path.',
+    });
+  }
+  const normalized = value.replace(/\\/g, '/');
+  if (
+    normalized.startsWith('/') ||
+    normalized.startsWith('//') ||
+    /^[A-Za-z]:/.test(normalized) ||
+    isAbsolute(value) ||
+    isAbsolute(normalized)
+  ) {
+    throw new PathSafetyError('UNSAFE_PATH', `${field} must be a relative path: ${value}`, {
+      field,
+      value,
+      hint: 'Use a repository-relative path such as content/articles/example.md.',
+    });
+  }
+  const parts = normalized.split('/');
+  if (parts.some((part) => part === '' || part === '.' || part === '..')) {
+    throw new PathSafetyError('UNSAFE_PATH', `${field} must not contain empty or traversal segments: ${value}`, {
+      field,
+      value,
+      hint: 'Remove "..", "." and duplicate slashes from the path.',
+    });
+  }
+  for (const part of parts) {
+    if (isWindowsReservedName(part)) {
+      throw new PathSafetyError('RESERVED_FILENAME', `${field} uses a reserved device name: ${part}`, {
+        field,
+        value,
+        hint: 'Rename the segment so its stem is not CON, PRN, AUX, NUL, COM1-9 or LPT1-9.',
+      });
+    }
+    if (/[<>:"|?*]/.test(part)) {
+      throw new PathSafetyError('UNSAFE_PATH_CHARACTER', `${field} contains illegal characters in: ${part}`, {
+        field,
+        value,
+        hint: 'Remove < > : " | ? and * from path segments.',
+      });
+    }
+  }
+  return normalized;
+}
