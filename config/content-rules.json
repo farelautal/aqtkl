@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "description": "Boundary rules enforced by src/core/validator before articles enter the processing pipeline.",
+  "encoding": {
+    "expected": "utf-8",
+    "allowedEncodings": ["utf-8"],
+    "rejectBom": false,
+    "rejectNullBytes": true,
+    "maxControlCharRatio": 0.01
+  },
+  "body": {
+    "minBytes": 1,
+    "maxBytes": 2000000,
+    "maxChars": 1000000,
+    "maxLines": 20000,
+    "maxLineLength": 10000
+  },
+  "frontmatter": {
+    "maxBytes": 16384,
+    "maxLines": 200
+  },
+  "dates": {
+    "minDate": "2000-01-01",
+    "maxDate": "2100-12-31"
+  },
+  "slug": {
+    "requireUnique": true,
+    "maxLength": 200,
+    "pattern": "^[a-z0-9\\u4e00-\\u9fff]+(?:-[a-z0-9\\u4e00-\\u9fff]+)*$"
+  },
+  "filenames": {
+    "requireSafe": true,
+    "allowedExtensions": [".md"],
+    "maxLength": 255
+  }
+}
