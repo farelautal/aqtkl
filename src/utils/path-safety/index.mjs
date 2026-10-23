@@ -82,3 +82,73 @@ export function assertSafeRelativePath(value, field = 'path') {
   }
   return normalized;
 }
+
+/** Validate a single filename component (used for source_filename and derived names). */
+export function assertSafeFilename(value, field = 'filename') {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new FilenameError('EMPTY_FILENAME', `${field} must be a non-empty filename`, {
+      field,
+      value,
+      hint: 'Provide a filename ending in .md.',
+    });
+  }
+  if (containsControlChars(value)) {
+    throw new FilenameError('UNSAFE_FILENAME', `${field} contains control characters or a null byte`, {
+      field,
+      value,
+      hint: 'Strip control characters from the filename.',
+    });
+  }
+  if (value.length > MAX_FILENAME_LENGTH) {
+    throw new FilenameError('FILENAME_TOO_LONG', `${field} exceeds ${MAX_FILENAME_LENGTH} characters`, {
+      field,
+      value,
+      limit: MAX_FILENAME_LENGTH,
+      actual: value.length,
+      hint: 'Shorten the filename to at most 255 characters.',
+    });
+  }
+  if (/[/\\]/.test(value)) {
+    throw new FilenameError('PATH_IN_FILENAME', `${field} must be a bare filename, not a path: ${value}`, {
+      field,
+      value,
+      hint: 'Store directories in the path field; filename must contain no slashes.',
+    });
+  }
+  if (/^[A-Za-z]:/.test(value) || value.startsWith('~') || value === '.' || value === '..') {
+    throw new FilenameError('UNSAFE_FILENAME', `${field} is not a safe filename: ${value}`, {
+      field,
+      value,
+      hint: 'Use a plain relative filename without drive letters or dot segments.',
+    });
+  }
+  if (value.startsWith('.') || /[. ]+$/u.test(value)) {
+    throw new FilenameError('UNSAFE_FILENAME', `${field} has a hidden prefix or trailing dot/space: ${value}`, {
+      field,
+      value,
+      hint: 'Remove leading dots and trailing dots or spaces.',
+    });
+  }
+  if (/[<>:"|?*]/.test(value)) {
+    throw new FilenameError('UNSAFE_FILENAME_CHARACTER', `${field} contains illegal filename characters: ${value}`, {
+      field,
+      value,
+      hint: 'Remove < > : " | ? and * from the filename.',
+    });
+  }
+  if (isWindowsReservedName(value)) {
+    throw new FilenameError('RESERVED_FILENAME', `${field} uses a reserved device name: ${value}`, {
+      field,
+      value,
+      hint: 'Choose a filename whose stem is not a Windows reserved device name.',
+    });
+  }
+  if (!/\.md$/i.test(value)) {
+    throw new FilenameError('UNSUPPORTED_EXTENSION', `${field} must end with .md: ${value}`, {
+      field,
+      value,
+      hint: 'Only Markdown (.md) article filenames are supported.',
+    });
+  }
+  return value;
+}
