@@ -170,3 +170,8 @@ export function resolveWithinRoot(baseDir, candidate, field = 'path') {
   }
   return target;
 }
+
+/** Derive the directory portion of a normalized POSIX relative path. */
+export function safeDirname(relativePath, field = 'path') {
+  return dirname(assertSafeRelativePath(relativePath, field)).replace(/\\/g, posix.sep);
+}
