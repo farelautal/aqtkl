@@ -152,3 +152,21 @@ export function assertSafeFilename(value, field = 'filename') {
   }
   return value;
 }
+
+/** Resolve a candidate path and guarantee it stays inside baseDir. */
+export function resolveWithinRoot(baseDir, candidate, field = 'path') {
+  const safe = assertSafeRelativePath(candidate, field);
+  const base = resolve(baseDir);
+  const target = resolve(base, ...safe.split('/'));
+  const rel = relative(base, target);
+  if (rel === '' || rel.startsWith('..') || isAbsolute(rel) || rel.includes(`..${sep}`)) {
+    throw new PathSafetyError('PATH_ESCAPES_ROOT', `${field} escapes the content root: ${candidate}`, {
+      field,
+      value: candidate,
+      expected: base,
+      actual: target,
+      hint: 'Keep the resolved path inside the designated root directory.',
+    });
+  }
+  return target;
+}
