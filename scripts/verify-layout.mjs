@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { LayoutError, ROOT, verifyLayout } from './layout-core.mjs';
+import { EXIT_CODES, formatDiagnostics, toPipelineError } from '../src/core/errors/index.mjs';
+import { ROOT, verifyLayout } from './layout-core.mjs';
 
 try {
   const result = await verifyLayout(ROOT);
