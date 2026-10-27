@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { LayoutError, ROOT, rollback } from './layout-core.mjs';
+import { EXIT_CODES, formatDiagnostics, toPipelineError } from '../src/core/errors/index.mjs';
+import { ROOT, rollback } from './layout-core.mjs';
 
 const args = new Set(process.argv.slice(2));
 const dryRun = args.has('--dry-run');
