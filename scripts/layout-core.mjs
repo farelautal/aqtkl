@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
 import { readFile, writeFile, stat, readdir } from 'node:fs/promises';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
+import { LayoutError } from '../src/core/errors/index.mjs';
+import { assertSafeRelativePath as safePathCheck } from '../src/utils/path-safety/index.mjs';
+
+export { LayoutError } from '../src/core/errors/index.mjs';
 
 export const ROOT = resolve(import.meta.dirname, '..');
 
