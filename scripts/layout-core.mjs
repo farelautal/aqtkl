@@ -8,14 +8,7 @@ export { LayoutError } from '../src/core/errors/index.mjs';
 
 export const ROOT = resolve(import.meta.dirname, '..');
 
-export class LayoutError extends Error {
-  constructor(code, message, details = {}) {
-    super(message);
-    this.name = 'LayoutError';
-    this.code = code;
-    this.details = details;
-  }
-}
+
 
 export async function readJson(filePath) {
   let raw;
