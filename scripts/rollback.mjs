@@ -14,10 +14,7 @@ try {
     console.log(`  ${item.from} -> ${item.to} (${item.bytes} bytes)`);
   }
 } catch (err) {
-  if (err instanceof LayoutError) {
-    console.error(`${err.code}: ${err.message}`);
-  } else {
-    console.error(err);
-  }
-  process.exitCode = 1;
+  const pipelineError = toPipelineError(err);
+  console.error(formatDiagnostics(pipelineError));
+  process.exitCode = pipelineError.exitCode || EXIT_CODES.VALIDATION;
 }
