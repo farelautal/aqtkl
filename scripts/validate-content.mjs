@@ -49,3 +49,34 @@ export function parseArgs(argv) {
   }
   return options;
 }
+
+export async function runValidation(options = {}) {
+  const root = options.root ?? ROOT;
+  const rules = await loadContentRules(options.rulesPath);
+  const config = await loadConfig(root);
+  const manifest = await loadManifest(root, config);
+  const articlesDir = join(root, config.articlesDir);
+  const files = [];
+  for (const entry of manifest.entries) {
+    validateArticlePath(entry.destinationPath, rules);
+    files.push(join(root, entry.destinationPath));
+  }
+  const onDisk = (await readdir(articlesDir)).filter((name) => name.endsWith(config.articleExtension));
+  const manifestNames = new Set(manifest.entries.map((e) => `${e.slug}${config.articleExtension}`));
+  for (const name of onDisk) {
+    if (manifestNames.has(name)) continue;
+    validateArticlePath(`${config.articlesDir}/${name}`, rules);
+  }
+  const result = await validateArticleBatch(files, {
+    rules,
+    baseDir: articlesDir,
+    encoding: options.encoding,
+    requireFrontmatter: options.check ?? false,
+  });
+  return {
+    ...result,
+    rules,
+    check: options.check ?? false,
+    unmanaged: onDisk.filter((name) => !manifestNames.has(name)),
+  };
+}
