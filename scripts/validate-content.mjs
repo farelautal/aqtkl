@@ -80,3 +80,35 @@ export async function runValidation(options = {}) {
     unmanaged: onDisk.filter((name) => !manifestNames.has(name)),
   };
 }
+
+if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1].replace(/\\/g, '/')}`).href) {
+  try {
+    const options = parseArgs(process.argv.slice(2));
+    const result = await runValidation(options);
+    if (result.json) {
+      console.log(JSON.stringify({
+        ok: result.ok,
+        checked: result.count,
+        issues: result.issues,
+        unmanaged: result.unmanaged,
+      }, null, 2));
+    } else if (!result.ok) {
+      console.error(`Content validation failed with ${result.issues.length} issue(s):`);
+      for (const issue of result.issues) {
+        const location = [issue.path, issue.field, issue.line != null ? `line ${issue.line}` : null]
+          .filter(Boolean)
+          .join(' :: ');
+        console.error(`  - ${issue.code}${location ? ` (${location})` : ''}: ${issue.message}${issue.hint ? ` | Hint: ${issue.hint}` : ''}`);
+      }
+    } else {
+      console.log(`Content OK: ${result.count} article(s) validated against config/content-rules.json.`);
+    }
+    process.exitCode = result.ok ? EXIT_CODES.OK : EXIT_CODES.VALIDATION;
+  } catch (err) {
+    const pipelineError = toPipelineError(err);
+    console.error(pipelineError.exitCode === EXIT_CODES.CONFIG
+      ? formatDiagnostics(pipelineError)
+      : formatDiagnostics(pipelineError));
+    process.exitCode = pipelineError.exitCode || EXIT_CODES.VALIDATION;
+  }
+}
