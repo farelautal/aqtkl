@@ -9,7 +9,7 @@ try {
       console.error(`${issue.code}: ${issue.path ?? ''}`);
     }
     console.error(`Layout verification failed with ${result.issues.length} issue(s).`);
-    process.exitCode = 1;
+    process.exitCode = EXIT_CODES.VALIDATION;
   } else {
     console.log(`Layout OK: ${result.verified.length} articles verified against config/migration-manifest.json.`);
   }
