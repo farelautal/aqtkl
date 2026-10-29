@@ -14,10 +14,6 @@ try {
     console.log(`Layout OK: ${result.verified.length} articles verified against config/migration-manifest.json.`);
   }
 } catch (err) {
-  if (err instanceof LayoutError) {
-    console.error(`${err.code}: ${err.message}`);
-  } else {
-    console.error(err);
-  }
-  process.exitCode = 1;
+  console.error(formatDiagnostics(toPipelineError(err)));
+  process.exitCode = toPipelineError(err).exitCode;
 }
