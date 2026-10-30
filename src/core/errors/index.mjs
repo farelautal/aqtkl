@@ -86,3 +86,28 @@ export class FilenameError extends PathSafetyError {
     super(code, message, options);
   }
 }
+
+export class DateValidationError extends ValidationError {
+  constructor(code, message, options = {}) {
+    super(code, message, options);
+  }
+}
+
+export class SizeLimitError extends ValidationError {
+  constructor(code, message, options = {}) {
+    super(code, message, options);
+  }
+}
+
+export class DuplicateSlugError extends ValidationError {
+  constructor(code, message, options = {}) {
+    super(code, message, options);
+  }
+}
+
+export function isPipelineError(err) {
+  return err instanceof PipelineError ||
+    typeof err?.code === 'string' && Array.isArray(err?.diagnostics);
+}
+
+/** Render human-readable diagnostics with remediation hints for CLI consumers. */
