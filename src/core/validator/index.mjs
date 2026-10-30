@@ -288,3 +288,211 @@ export function validateDate(value, rules, { field = 'publish_date', path } = {}
   }
   return value;
 }
+
+export function validateSlug(value, rules, { path, seenSlugs } = {}) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new ValidationError('EMPTY_SLUG', 'slug is required', {
+      field: 'slug',
+      path,
+      hint: 'Derive a non-empty lowercase slug from the article title or filename.',
+    });
+  }
+  if (value.length > rules.slug.maxLength) {
+    throw new ValidationError('SLUG_TOO_LONG', `slug exceeds ${rules.slug.maxLength} characters`, {
+      field: 'slug',
+      path,
+      actual: value.length,
+      limit: rules.slug.maxLength,
+    });
+  }
+  const pattern = new RegExp(rules.slug.pattern);
+  if (!pattern.test(value)) {
+    throw new ValidationError('INVALID_SLUG', `slug does not match the required pattern: ${value}`, {
+      field: 'slug',
+      path,
+      value,
+      expected: rules.slug.pattern,
+      hint: 'Use lowercase letters, digits, CJK characters and single hyphens between segments.',
+    });
+  }
+  if (rules.slug.requireUnique && seenSlugs) {
+    if (seenSlugs.has(value)) {
+      throw new DuplicateSlugError('DUPLICATE_SLUG', `Duplicate slug across articles: ${value}`, {
+        field: 'slug',
+        path,
+        value,
+        firstPath: seenSlugs.get(value),
+        hint: 'Give each article a distinct slug.',
+      });
+    }
+    seenSlugs.set(value, path ?? '<unknown>');
+  }
+  return value;
+}
+
+export function validateSourceFilename(value, rules, { path } = {}) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new FilenameError('EMPTY_FILENAME', 'source_filename is required', {
+      field: 'source_filename',
+      path,
+      hint: 'Set source_filename to the legacy Markdown filename.',
+    });
+  }
+  if (!rules.filenames.requireSafe) return value;
+  if (value.length > rules.filenames.maxLength) {
+    throw new FilenameError('FILENAME_TOO_LONG', `source_filename exceeds ${rules.filenames.maxLength} characters`, {
+      field: 'source_filename',
+      path,
+      actual: value.length,
+      limit: rules.filenames.maxLength,
+    });
+  }
+  assertSafeFilename(value, 'source_filename');
+  const ext = value.slice(value.lastIndexOf('.')).toLowerCase();
+  if (!rules.filenames.allowedExtensions.includes(ext)) {
+    throw new FilenameError('UNSUPPORTED_EXTENSION', `Unsupported article extension: ${ext}`, {
+      field: 'source_filename',
+      path,
+      value,
+      expected: rules.filenames.allowedExtensions.join(', '),
+    });
+  }
+  return value;
+}
+
+/** Validate a parsed frontmatter metadata object against required/optional boundaries. */
+export function validateMetadata(metadata, rules = DEFAULT_RULES, { path, seenSlugs } = {}) {
+  const diagnostics = [];
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+    throw new ValidationError('INVALID_METADATA', 'Frontmatter must be a mapping object', { path });
+  }
+  for (const key of Object.keys(metadata)) {
+    if (!ALLOWED_FIELDS.has(key)) {
+      diagnostics.push(makeDiagnostic({
+        code: 'UNKNOWN_FIELD',
+        field: key,
+        path,
+        message: `Unsupported frontmatter field: ${key}`,
+        hint: `Allowed fields: ${[...ALLOWED_FIELDS].join(', ')}`,
+      }));
+    }
+  }
+  for (const field of REQUIRED_FIELDS) {
+    const value = metadata[field];
+    if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '') ||
+      (Array.isArray(value) && value.length === 0)) {
+      diagnostics.push(makeDiagnostic({
+        code: 'EMPTY_FIELD',
+        field,
+        path,
+        message: `Required field "${field}" is missing or empty`,
+        hint: `Populate ${field} before processing this article.`,
+      }));
+    }
+  }
+  for (const [field, value] of Object.entries(metadata)) {
+    if (value === undefined || value === null) continue;
+    if (field === 'title' && (typeof value !== 'string' || value.trim().length === 0 || value.length > 200)) {
+      diagnostics.push(makeDiagnostic({
+        code: typeof value === 'string' ? 'INVALID_TITLE' : 'INVALID_TYPE',
+        field,
+        path,
+        message: `title must be a non-empty string of at most 200 characters`,
+        limit: 200,
+      }));
+    } else if (field === 'category' && (typeof value !== 'string' || value.trim().length === 0 || value.length > 60)) {
+      diagnostics.push(makeDiagnostic({
+        code: typeof value === 'string' ? 'INVALID_CATEGORY' : 'INVALID_TYPE',
+        field,
+        path,
+        message: `category must be a non-empty string of at most 60 characters`,
+        limit: 60,
+      }));
+    } else if (field === 'publish_date') {
+      try {
+        validateDate(value, rules, { field, path });
+      } catch (err) {
+        diagnostics.push(makeDiagnostic({ ...err.diagnostics[0], severity: 'error' }));
+      }
+    } else if (field === 'updated_date' && value !== '') {
+      try {
+        validateDate(value, rules, { field, path });
+      } catch (err) {
+        diagnostics.push(makeDiagnostic({ ...err.diagnostics[0], severity: 'error' }));
+      }
+    } else if (field === 'slug') {
+      try {
+        validateSlug(value, rules, { path, seenSlugs });
+      } catch (err) {
+        diagnostics.push(makeDiagnostic({ ...err.diagnostics[0], severity: 'error' }));
+      }
+    } else if (field === 'source_filename') {
+      try {
+        validateSourceFilename(value, rules, { path });
+      } catch (err) {
+        diagnostics.push(makeDiagnostic({ ...err.diagnostics[0], severity: 'error' }));
+      }
+    } else if (field === 'tags') {
+      if (!Array.isArray(value) || value.length === 0 || value.length > 20) {
+        diagnostics.push(makeDiagnostic({
+          code: 'INVALID_TAGS',
+          field,
+          path,
+          message: 'tags must be an array containing 1 to 20 items',
+          limit: 20,
+        }));
+      } else {
+        const seen = new Set();
+        for (const [index, tag] of value.entries()) {
+          const label = `tags[${index}]`;
+          if (typeof tag !== 'string' || tag.trim() === '' || tag.length > 60) {
+            diagnostics.push(makeDiagnostic({
+              code: 'INVALID_TAG',
+              field: label,
+              path,
+              message: 'Each tag must be a non-empty string of at most 60 characters',
+            }));
+          } else if (seen.has(tag)) {
+            diagnostics.push(makeDiagnostic({
+              code: 'DUPLICATE_TAG',
+              field: label,
+              path,
+              value: tag,
+              message: `Duplicate tag: ${tag}`,
+            }));
+          }
+          seen.add(tag);
+        }
+      }
+    } else if (field === 'draft' && typeof value !== 'boolean') {
+      diagnostics.push(makeDiagnostic({
+        code: 'INVALID_TYPE',
+        field,
+        path,
+        message: 'draft must be a boolean',
+        expected: 'boolean',
+      }));
+    } else if (field === 'order' && (!Number.isInteger(value) || value < 0)) {
+      diagnostics.push(makeDiagnostic({
+        code: 'INVALID_TYPE',
+        field,
+        path,
+        message: 'order must be a non-negative integer',
+        expected: 'integer >= 0',
+      }));
+    } else if ((field === 'description' || field === 'author') &&
+      (typeof value !== 'string' || value.length > 500)) {
+      diagnostics.push(makeDiagnostic({
+        code: 'INVALID_TYPE',
+        field,
+        path,
+        message: `${field} must be a string of at most 500 characters`,
+      }));
+    }
+  }
+  return {
+    ok: diagnostics.length === 0,
+    metadata,
+    issues: diagnostics,
+  };
+}
