@@ -574,3 +574,153 @@ export function parseFrontmatter(yamlLines, { path } = {}) {
   return { ...metadata };
 }
 
+function parseScalar(raw, field, { path, line }) {
+  if (raw === '') return '';
+  if (raw.startsWith('"') || raw.startsWith("'")) {
+    const quote = raw[0];
+    if (raw.length < 2 || !raw.endsWith(quote)) {
+      throw new ValidationError('INVALID_QUOTED_VALUE', `Unterminated quoted value for ${field}`, {
+        field, path, line, value: raw,
+        hint: 'Close the quoted string or remove the unmatched quote.',
+      });
+    }
+    const inner = raw.slice(1, -1);
+    if (quote === '"') {
+      try {
+        return JSON.parse(`"${inner.replace(/"/g, '\\"')}"`);
+      } catch {
+        return inner;
+      }
+    }
+    return inner.replace(/''/g, "'");
+  }
+  if (/^(true|false)$/i.test(raw)) return raw.toLowerCase() === 'true';
+  if (/^-?\d+$/.test(raw)) return Number(raw);
+  if (raw.startsWith('[') && raw.endsWith(']')) {
+    const inner = raw.slice(1, -1).trim();
+    return inner === '' ? [] : inner.split(',').map((part) => parseScalar(part.trim(), field, { path, line }));
+  }
+  return raw;
+}
+
+function parseValue(raw, field, { path, line }) {
+  if (raw === '[') return { __listOpen: true, items: [], startLine: line };
+  return parseScalar(raw, field, { path, line });
+}
+
+export function validateArticleBytes(buffer, {
+  path,
+  encoding = 'utf-8',
+  rules = DEFAULT_RULES,
+  seenSlugs,
+  seenFilenames,
+  requireFrontmatter = false,
+} = {}) {
+  const cfg = rules ?? DEFAULT_RULES;
+  const text = assertSafeEncoding(decodeUtf8(buffer, { path, encoding }), cfg, { path });
+  const stats = assertBodyLimits(text, buffer, cfg, { path });
+  let yamlLines = [];
+  let body = text;
+  let metadata = null;
+  if (requireFrontmatter || text.startsWith('---')) {
+    const parts = splitFrontmatterDocument(text, { path, rules: cfg });
+    yamlLines = parts.yamlLines;
+    body = parts.body;
+    metadata = parseFrontmatter(yamlLines, { path });
+    const result = validateMetadata(metadata, cfg, { path, seenSlugs });
+    if (!result.ok) {
+      const first = result.issues[0];
+      throw new ValidationError(first.code, first.message, {
+        path,
+        field: first.field,
+        diagnostics: result.issues,
+      });
+    }
+  }
+  if (metadata?.source_filename && seenFilenames) {
+    if (seenFilenames.has(metadata.source_filename)) {
+      throw new DuplicateSlugError('DUPLICATE_SOURCE_FILENAME', `Duplicate source_filename: ${metadata.source_filename}`, {
+        field: 'source_filename',
+        path,
+        value: metadata.source_filename,
+        firstPath: seenFilenames.get(metadata.source_filename),
+      });
+    }
+    seenFilenames.set(metadata.source_filename, path ?? '<unknown>');
+  }
+  return {
+    ok: true,
+    path,
+    metadata,
+    body,
+    stats: {
+      ...stats,
+      bodyBytes: Buffer.byteLength(body, 'utf8'),
+      sha256: sha256(buffer),
+    },
+  };
+}
+
+export async function validateArticleFile(filePath, options = {}) {
+  const relPath = options.path ?? filePath;
+  let buffer;
+  try {
+    buffer = await readFile(filePath);
+  } catch (err) {
+    throw new ValidationError('IO_READ_FAILED', `Cannot read ${relPath}: ${err.message}`, {
+      path: relPath,
+      cause: err.code,
+      hint: 'Verify the file exists and is readable.',
+    });
+  }
+  return validateArticleBytes(buffer, { ...options, path: relPath });
+}
+
+/** Validate a batch of article files and return all diagnostics (fail-fast on fatal errors). */
+export async function validateArticleBatch(filePaths, { rules, root, baseDir, encoding } = {}) {
+  const cfg = rules ?? (await loadContentRules());
+  const base = baseDir ?? (root ? join(root, 'content', 'articles') : undefined);
+  const seenSlugs = new Map();
+  const seenFilenames = new Map();
+  const issues = [];
+  const results = [];
+  for (const filePath of filePaths) {
+    const label = base ? relativeToBase(base, filePath) : filePath;
+    try {
+      assertSafeRelativePath(label, 'articlePath');
+      const info = await validateArticleFile(filePath, {
+        path: label,
+        rules: cfg,
+        encoding,
+        seenSlugs,
+        seenFilenames,
+      });
+      results.push(info);
+    } catch (err) {
+      issues.push(...(err.diagnostics?.length ? err.diagnostics : [makeDiagnostic({
+        code: err.code ?? 'VALIDATION_ERROR',
+        message: err.message,
+        path: label,
+      })]));
+    }
+  }
+  return { ok: issues.length === 0, issues, results, count: results.length };
+}
+
+function relativeToBase(base, filePath) {
+  const rel = relative(resolve(base), resolve(filePath)).replace(/\\/g, '/');
+  return rel;
+}
+
+/** Validate a file path plus its basename against configured safety constraints. */
+export function validateArticlePath(relativePath, rules = DEFAULT_RULES) {
+  const safe = assertSafeRelativePath(relativePath, 'articlePath');
+  const name = basename(safe);
+  if (rules.filenames.requireSafe) {
+    assertSafeFilename(name, 'articleFilename');
+  }
+  if (isWindowsReservedName(name)) {
+    throw new FilenameError('RESERVED_FILENAME', `Reserved filename: ${name}`, { path: safe });
+  }
+  return safe;
+}
