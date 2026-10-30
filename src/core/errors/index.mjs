@@ -111,3 +111,37 @@ export function isPipelineError(err) {
 }
 
 /** Render human-readable diagnostics with remediation hints for CLI consumers. */
+export function formatDiagnostics(err) {
+  const code = err?.code ?? 'UNEXPECTED_ERROR';
+  const message = err?.message ?? String(err);
+  const lines = [`${code}: ${message}`];
+  const diagnostics = Array.isArray(err?.diagnostics) ? err.diagnostics : [];
+  const shown = diagnostics.length > 1 ? diagnostics : [];
+  for (const item of shown) {
+    const location = [item.path, item.field, item.line != null ? `line ${item.line}` : null]
+      .filter(Boolean)
+      .join(' :: ');
+    lines.push(`  - ${item.code}${location ? ` (${location})` : ''}: ${item.message}${item.hint ? ` | Hint: ${item.hint}` : ''}`);
+  }
+  if (err?.details?.issues && Array.isArray(err.details.issues)) {
+    for (const issue of err.details.issues) {
+      lines.push(`  - ${issue.code}: ${issue.field}${issue.hint ? ` | Hint: ${issue.hint}` : ''}`);
+    }
+  }
+  return lines.join('\n');
+}
+
+/** Map legacy error instances into a PipelineError carrying diagnostics. */
+export function toPipelineError(err, fallbackCode = 'PIPELINE_FAILED') {
+  if (err instanceof PipelineError) return err;
+  if (isPipelineError(err)) return err;
+  const code = typeof err?.code === 'string' ? err.code : fallbackCode;
+  return new PipelineError(code, err?.message ?? String(err), {
+    details: err?.details ?? {},
+    diagnostics: [makeDiagnostic({
+      code,
+      message: err?.message ?? String(err),
+      hint: 'Fix the reported input or configuration and re-run the command.',
+    })],
+  });
+}
