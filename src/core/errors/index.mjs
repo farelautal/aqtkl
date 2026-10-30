@@ -25,3 +25,35 @@ export class PipelineError extends Error {
   }
 }
 
+export function makeDiagnostic({
+  code = 'VALIDATION_ERROR',
+  message,
+  severity = 'error',
+  field,
+  path,
+  value,
+  expected,
+  actual,
+  hint,
+  line,
+  limit,
+}) {
+  const diagnostic = { code, severity, message };
+  if (field !== undefined) diagnostic.field = field;
+  if (path !== undefined) diagnostic.path = path;
+  if (line !== undefined) diagnostic.line = line;
+  if (value !== undefined) diagnostic.value = value;
+  if (expected !== undefined) diagnostic.expected = expected;
+  if (actual !== undefined) diagnostic.actual = actual;
+  if (limit !== undefined) diagnostic.limit = limit;
+  if (hint !== undefined) diagnostic.hint = hint;
+  return diagnostic;
+}
+
+export class ValidationError extends PipelineError {
+  constructor(code, message, options = {}) {
+    super(code, message, options);
+  }
+}
+
+/** Legacy alias retained for layout-core consumers. */
