@@ -57,3 +57,32 @@ export class ValidationError extends PipelineError {
 }
 
 /** Legacy alias retained for layout-core consumers. */
+export class LayoutError extends ValidationError {
+  constructor(code, message, details = {}) {
+    super(code, message, { details });
+  }
+}
+
+export class ConfigError extends ValidationError {
+  constructor(code, message, options = {}) {
+    super(code, message, { ...options, exitCode: EXIT_CODES.CONFIG });
+  }
+}
+
+export class EncodingError extends ValidationError {
+  constructor(code, message, options = {}) {
+    super(code, message, options);
+  }
+}
+
+export class PathSafetyError extends ValidationError {
+  constructor(code, message, options = {}) {
+    super(code, message, options);
+  }
+}
+
+export class FilenameError extends PathSafetyError {
+  constructor(code, message, options = {}) {
+    super(code, message, options);
+  }
+}
