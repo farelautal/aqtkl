@@ -496,3 +496,81 @@ export function validateMetadata(metadata, rules = DEFAULT_RULES, { path, seenSl
     issues: diagnostics,
   };
 }
+
+/** Split raw Markdown into frontmatter text and body with explicit boundary errors. */
+export function splitFrontmatterDocument(text, { path, delimiter = '---', rules } = {}) {
+  const lines = text.split(/\r?\n/);
+  if (lines[0]?.trim() !== delimiter) {
+    throw new ValidationError('MISSING_FRONTMATTER', `Article must start with "${delimiter}" frontmatter${path ? ` (${path})` : ''}`, {
+      path,
+      hint: 'Add a YAML frontmatter block at the top of the file.',
+    });
+  }
+  let closeIndex = -1;
+  for (let i = 1; i < lines.length; i += 1) {
+    if (lines[i].trim() === delimiter) {
+      closeIndex = i;
+      break;
+    }
+  }
+  if (closeIndex === -1) {
+    throw new ValidationError('UNCLOSED_FRONTMATTER', `Missing closing "${delimiter}" delimiter${path ? ` (${path})` : ''}`, {
+      path,
+      hint: `Close the frontmatter block with a line containing ${delimiter}.`,
+    });
+  }
+  const yamlLines = lines.slice(1, closeIndex);
+  const yamlText = yamlLines.join('\n');
+  if (rules) {
+    const fmBytes = Buffer.byteLength(yamlText, 'utf8');
+    if (fmBytes > rules.frontmatter.maxBytes) {
+      throw new SizeLimitError('FRONTMATTER_TOO_LARGE', `Frontmatter exceeds ${rules.frontmatter.maxBytes} bytes`, {
+        path,
+        actual: fmBytes,
+        limit: rules.frontmatter.maxBytes,
+        hint: 'Move long prose out of frontmatter into the article body.',
+      });
+    }
+    if (yamlLines.length > rules.frontmatter.maxLines) {
+      throw new SizeLimitError('TOO_MANY_FRONTMATTER_LINES', `Frontmatter exceeds ${rules.frontmatter.maxLines} lines`, {
+        path,
+        actual: yamlLines.length,
+        limit: rules.frontmatter.maxLines,
+      });
+    }
+  }
+  const bodyStart = closeIndex + 1;
+  const body = lines.slice(bodyStart).join('\n');
+  return { yamlLines, yamlText, body, bodyStartLine: bodyStart + 1 };
+}
+
+/** Parse the restricted YAML subset used by article frontmatter. */
+export function parseFrontmatter(yamlLines, { path } = {}) {
+  const metadata = Object.create(null);
+  for (const [index, line] of yamlLines.entries()) {
+    const lineNo = index + 2;
+    if (line.trim() === '' || line.trim().startsWith('#')) continue;
+    const match = /^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.*)$/.exec(line);
+    if (!match) {
+      throw new ValidationError('INVALID_FRONTMATTER_LINE', `Malformed frontmatter line at line ${lineNo}`, {
+        field: 'frontmatter',
+        path,
+        line: lineNo,
+        value: line,
+        hint: 'Use "key: value" pairs in YAML frontmatter.',
+      });
+    }
+    const [, key, rawValue] = match;
+    if (Object.prototype.hasOwnProperty.call(metadata, key)) {
+      throw new DuplicateSlugError('DUPLICATE_FIELD', `Duplicate frontmatter field: ${key}`, {
+        field: key,
+        path,
+        line: lineNo,
+        hint: `Keep only one "${key}" entry.`,
+      });
+    }
+    metadata[key] = parseValue(rawValue.trim(), key, { path, line: lineNo });
+  }
+  return { ...metadata };
+}
+
