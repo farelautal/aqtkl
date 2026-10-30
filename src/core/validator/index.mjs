@@ -134,3 +134,157 @@ export function validateContentRules(rules) {
 }
 
 /** Strict UTF-8 decode with explicit encoding diagnostics. */
+export function decodeUtf8(buffer, { path, encoding } = {}) {
+  if (typeof buffer === 'string') {
+    throw new EncodingError('INVALID_INPUT_TYPE', 'Article input must be a Buffer or Uint8Array', {
+      path,
+      hint: 'Pass raw bytes so encoding can be verified strictly.',
+    });
+  }
+  if (!Buffer.isBuffer(buffer) && !(buffer instanceof Uint8Array)) {
+    throw new EncodingError('INVALID_INPUT_TYPE', 'Article input must be a Buffer or Uint8Array', { path });
+  }
+  const bytes = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+  let expected = encoding ?? 'utf-8';
+  expected = expected.toLowerCase().replace(/[-_\s]/g, '');
+  if (!['utf8', 'utf-8', 'utf8bom'].includes(expected)) {
+    throw new EncodingError('UNSUPPORTED_ENCODING', `Unsupported encoding: ${encoding}`, {
+      path,
+      value: encoding,
+      expected: 'utf-8',
+      hint: 'Convert the article to UTF-8 before processing.',
+    });
+  }
+  const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+  let text;
+  try {
+    text = decoder.decode(bytes);
+  } catch (err) {
+    throw new EncodingError('INVALID_UTF8', `Article is not valid UTF-8${path ? ` (${path})` : ''}`, {
+      path,
+      hint: 'Re-encode the file as UTF-8 without lossy byte sequences.',
+      cause: err.message,
+    });
+  }
+  if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+    if (encoding && expected === 'utf8') {
+      throw new EncodingError('UNSUPPORTED_ENCODING', 'BOM present while strict UTF-8 (no BOM) was requested', {
+        path,
+        hint: 'Remove the UTF-8 BOM or allow utf-8-sig explicitly.',
+      });
+    }
+    text = text.replace(/^\uFEFF/, '');
+  }
+  return text;
+}
+
+export function assertSafeEncoding(text, rules, { path } = {}) {
+  const cfg = rules.encoding;
+  if (cfg.rejectNullBytes && text.includes('\0')) {
+    throw new EncodingError('NULL_BYTE', `Article contains a null byte${path ? ` (${path})` : ''}`, {
+      path,
+      hint: 'Remove null bytes; they indicate binary or corrupted content.',
+    });
+  }
+  if (cfg.maxControlCharRatio != null) {
+    const controlCount = (text.match(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/gu) ?? []).length;
+    if (controlCount > 0 && controlCount / Math.max(text.length, 1) > cfg.maxControlCharRatio) {
+      throw new EncodingError('CONTROL_CHARACTERS', `Article contains excessive control characters${path ? ` (${path})` : ''}`, {
+        path,
+        actual: controlCount,
+        limit: cfg.maxControlCharRatio,
+        hint: 'Strip binary control characters and keep only printable text plus tab, LF and CR.',
+      });
+    }
+  }
+  return text;
+}
+
+export function assertBodyLimits(text, buffer, rules, { path } = {}) {
+  const cfg = rules.body;
+  const bytes = buffer.length;
+  if (bytes < cfg.minBytes) {
+    throw new SizeLimitError('EMPTY_BODY', `Article body is empty${path ? ` (${path})` : ''}`, {
+      path,
+      actual: bytes,
+      limit: cfg.minBytes,
+      hint: 'Add article content before running the pipeline.',
+    });
+  }
+  if (bytes > cfg.maxBytes) {
+    throw new SizeLimitError('BODY_TOO_LARGE', `Article exceeds ${cfg.maxBytes} bytes${path ? ` (${path})` : ''}`, {
+      path,
+      actual: bytes,
+      limit: cfg.maxBytes,
+      hint: 'Split or trim the article so it stays within the configured byte limit.',
+    });
+  }
+  const lines = text.split(/\r?\n/);
+  if (text.length > cfg.maxChars) {
+    throw new SizeLimitError('BODY_TOO_LONG', `Article exceeds ${cfg.maxChars} characters${path ? ` (${path})` : ''}`, {
+      path,
+      actual: text.length,
+      limit: cfg.maxChars,
+      hint: 'Reduce the article length to fit the character limit.',
+    });
+  }
+  if (lines.length > cfg.maxLines) {
+    throw new SizeLimitError('TOO_MANY_LINES', `Article exceeds ${cfg.maxLines} lines${path ? ` (${path})` : ''}`, {
+      path,
+      actual: lines.length,
+      limit: cfg.maxLines,
+      hint: 'Reduce the number of lines in the article.',
+    });
+  }
+  const longest = lines.reduce((max, line) => Math.max(max, line.length), 0);
+  if (longest > cfg.maxLineLength) {
+    throw new SizeLimitError('LINE_TOO_LONG', `Article contains a line of ${longest} characters${path ? ` (${path})` : ''}`, {
+      path,
+      actual: longest,
+      limit: cfg.maxLineLength,
+      hint: 'Wrap overly long lines before processing.',
+    });
+  }
+  return { bytes, chars: text.length, lines: lines.length };
+}
+
+export function validateDate(value, rules, { field = 'publish_date', path } = {}) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new DateValidationError('EMPTY_DATE', `${field} is required`, {
+      field,
+      path,
+      hint: 'Provide a publish_date in YYYY-MM-DD format.',
+    });
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new DateValidationError('INVALID_DATE_FORMAT', `${field} must use YYYY-MM-DD: ${value}`, {
+      field,
+      path,
+      value,
+      expected: 'YYYY-MM-DD',
+      hint: 'Use a four-digit year, two-digit month and two-digit day separated by hyphens.',
+    });
+  }
+  if (!isValidCalendarDate(value)) {
+    throw new DateValidationError('INVALID_DATE', `${field} is not a valid calendar date: ${value}`, {
+      field,
+      path,
+      value,
+      hint: 'Check the month and day against the calendar (including leap years).',
+    });
+  }
+  if (value < rules.dates.minDate || value > rules.dates.maxDate) {
+    throw new DateValidationError(
+      value < rules.dates.minDate ? 'DATE_TOO_EARLY' : 'DATE_TOO_LATE',
+      `${field} ${value} is outside the allowed range ${rules.dates.minDate}..${rules.dates.maxDate}`,
+      {
+        field,
+        path,
+        value,
+        expected: `${rules.dates.minDate}..${rules.dates.maxDate}`,
+        hint: 'Set a publication date inside the configured range.',
+      },
+    );
+  }
+  return value;
+}
