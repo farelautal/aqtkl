@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "description": "Deterministic catalog generation and checksum-based incremental build settings.",
+  "checksumAlgorithm": "sha256",
+  "catalogPath": "data/catalog.json",
+  "indexPath": "data/build-index.json",
+  "statePath": "data/build-state.json",
+  "sortBy": "slug",
+  "sortDirection": "asc",
+  "normalize": {
+    "title": {
+      "unicodeNormalization": "NFKC",
+      "collapseWhitespace": true,
+      "stripControlChars": true,
+      "maxLength": 200
+    },
+    "tags": {
+      "unicodeNormalization": "NFKC",
+      "collapseWhitespace": true,
+      "stripControlChars": true,
+      "deduplicate": true,
+      "sort": true,
+      "maxItems": 20,
+      "maxLength": 60
+    }
+  },
+  "index": {
+    "includeTagIndex": true,
+    "includeCategoryIndex": true,
+    "includeSourceMap": true,
+    "includeSlugMap": true,
+    "includeFileChecksums": true,
+    "maxCatalogBytes": 20000000
+  },
+  "incremental": {
+    "enabled": true,
+    "verifyUnchangedChecksum": true
+  }
+}
