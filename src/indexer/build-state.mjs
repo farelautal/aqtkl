@@ -57,3 +57,26 @@ export function validateBuildState(raw, label = 'build state') {
   }
   return raw;
 }
+
+export function makeBuildState({ entries, index, optionsFingerprint, generatedOn }) {
+  const files = {};
+  for (const entry of entries) {
+    files[entry.path] = {
+      sha256: entry.sha256,
+      bytes: entry.bytes,
+      entryChecksum: entry.entryChecksum,
+      slug: entry.slug,
+      source: entry.source,
+    };
+  }
+  return {
+    schemaVersion: BUILD_STATE_SCHEMA_VERSION,
+    generatedOn,
+    checksumAlgorithm: 'sha256',
+    catalogChecksum: index.checksum,
+    entryCount: entries.length,
+    optionsFingerprint,
+    files,
+  };
+}
+
