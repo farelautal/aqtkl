@@ -179,3 +179,13 @@ export function buildCatalogIndex(inputs, { options, generatedOn } = {}) {
     index,
   };
 }
+
+export function sortEntries(entries, options) {
+  const field = options?.sortBy ?? 'slug';
+  const direction = options?.sortDirection === 'desc' ? -1 : 1;
+  return [...entries].sort((a, b) => {
+    const av = String(a[field] ?? '');
+    const bv = String(b[field] ?? '');
+    return direction * (av === bv ? codepointCompare(a.path, b.path) : codepointCompare(av, bv));
+  });
+}
