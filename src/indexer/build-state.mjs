@@ -80,3 +80,47 @@ export function makeBuildState({ entries, index, optionsFingerprint, generatedOn
   };
 }
 
+export function classifyChanges(previousState, inputs, { optionsFingerprint, verifyUnchangedChecksum = true } = {}) {
+  const previous = previousState?.files ?? {};
+  const currentPaths = new Set(inputs.map((item) => item.path));
+  const added = [];
+  const changed = [];
+  const unchanged = [];
+  const removed = Object.keys(previous).filter((path) => !currentPaths.has(path)).sort();
+
+  for (const item of inputs) {
+    const old = previous[item.path];
+    if (!old) {
+      added.push(item);
+    } else if (
+      old.sha256 !== item.sha256 ||
+      old.bytes !== item.bytes ||
+      old.entryChecksum !== item.entryChecksum ||
+      old.slug !== item.slug ||
+      old.source !== item.source
+    ) {
+      changed.push(item);
+    } else {
+      unchanged.push(item);
+    }
+  }
+
+  const optionsChanged = Boolean(
+    previousState &&
+    optionsFingerprint !== undefined &&
+    previousState.optionsFingerprint !== optionsFingerprint
+  );
+
+  return {
+    mode: previousState ? 'incremental' : 'full',
+    added,
+    changed,
+    unchanged,
+    removed,
+    optionsChanged,
+    reprocessed: added.length + changed.length,
+    reused: unchanged.length,
+    total: inputs.length,
+    verifyUnchangedChecksum,
+  };
+}
