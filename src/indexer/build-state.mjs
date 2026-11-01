@@ -124,3 +124,17 @@ export function classifyChanges(previousState, inputs, { optionsFingerprint, ver
     verifyUnchangedChecksum,
   };
 }
+
+export async function writeJsonArtifact(filePath, data) {
+  await mkdir(dirname(filePath), { recursive: true });
+  await writeFile(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+}
+
+export async function fileDigest(filePath) {
+  const [info, buffer] = await Promise.all([stat(filePath), readFile(filePath)]);
+  return { bytes: info.size, checksum: sha256(buffer) };
+}
+
+export function defaultStatePath(root = ROOT, relativePath = 'data/build-state.json') {
+  return join(root, relativePath);
+}
