@@ -12,3 +12,15 @@ export class CatalogError extends PipelineError {
     super(code, message, { exitCode: EXIT_CODES.VALIDATION, ...options });
   }
 }
+
+export class BuildOptionsError extends ConfigError {
+  constructor(code, message, options = {}) {
+    super(code, message, options);
+  }
+}
+
+export class BuildStateError extends ConfigError {
+  constructor(code, message, options = {}) {
+    super(code, message, options);
+  }
+}
