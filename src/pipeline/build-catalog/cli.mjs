@@ -39,3 +39,17 @@ export function parseBuildArgs(argv) {
   return options;
 }
 
+export function renderBuildReport(result) {
+  const lines = [
+    `Catalog build (${result.mode}${result.dryRun ? ', dry-run' : ''}): ${result.entryCount} article(s) indexed.`,
+    `  checksum: ${result.catalogChecksum}`,
+    `  reprocessed: ${result.changes.reprocessed} | reused: ${result.changes.reused} | added: ${result.changes.added.length} | changed: ${result.changes.changed.length} | removed: ${result.changes.removed.length}`,
+  ];
+  const written = Object.entries(result.written)
+    .filter(([, changed]) => changed)
+    .map(([name]) => name);
+  lines.push(`  written: ${written.length > 0 ? written.join(', ') : 'none (up to date)'}`);
+  if (result.changes.optionsChanged) lines.push('  note: build options changed; catalog regenerated deterministically.');
+  return lines.join('\n');
+}
+
