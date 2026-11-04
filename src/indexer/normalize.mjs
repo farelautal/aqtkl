@@ -115,3 +115,7 @@ export function normalizeTags(tags, options = {}) {
   }
   return options.sort === false ? normalized : normalized.sort(codepointCompare);
 }
+
+export function sortByCodepoint(items, keyFn = (item) => item) {
+  return [...items].sort((a, b) => codepointCompare(keyFn(a), keyFn(b)));
+}
