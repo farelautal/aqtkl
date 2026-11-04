@@ -154,3 +154,30 @@ export function validateBuildOptions(raw) {
     statePath: raw.statePath,
   };
 }
+
+export async function loadBuildOptions(optionsPath = join(ROOT, DEFAULT_BUILD_OPTIONS_PATH)) {
+  let raw;
+  try {
+    raw = await readJson(optionsPath);
+  } catch (err) {
+    throw new BuildOptionsError('BUILD_OPTIONS_READ_FAILED', `Cannot load ${DEFAULT_BUILD_OPTIONS_PATH}: ${err.message}`, {
+      path: DEFAULT_BUILD_OPTIONS_PATH,
+      cause: err.code,
+    });
+  }
+  return validateBuildOptions(raw);
+}
+
+export function mergeBuildOptions(base, overrides = {}) {
+  const merged = {
+    ...base,
+    ...overrides,
+    normalize: {
+      title: { ...base.normalize.title, ...overrides.normalize?.title },
+      tags: { ...base.normalize.tags, ...overrides.normalize?.tags },
+    },
+    index: { ...base.index, ...overrides.index },
+    incremental: { ...base.incremental, ...overrides.incremental },
+  };
+  return validateBuildOptions(merged);
+}
