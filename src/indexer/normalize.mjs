@@ -74,3 +74,44 @@ export function normalizeTitle(title, options = {}) {
   }
   return normalized;
 }
+
+export function normalizeTitleKey(title, options = {}) {
+  return normalizeTitle(title, options).toLowerCase();
+}
+
+export function normalizeTags(tags, options = {}) {
+  const maxItems = options.maxItems ?? 20;
+  const maxLength = options.maxLength ?? 60;
+  if (!Array.isArray(tags) || tags.length === 0) {
+    throw new CatalogError('INVALID_TAGS', 'Article tags must be a non-empty array', {
+      value: tags,
+      hint: 'Provide at least one tag in article metadata.',
+    });
+  }
+  if (tags.length > maxItems) {
+    throw new CatalogError('TOO_MANY_TAGS', `Article has more than ${maxItems} tags`, {
+      actual: tags.length,
+      limit: maxItems,
+    });
+  }
+  const seen = new Set();
+  const normalized = [];
+  for (const tag of tags) {
+    const value = normalizeText(tag, options);
+    if (value.length === 0) {
+      throw new CatalogError('EMPTY_TAG', 'Normalized tag must not be empty', { value: tag });
+    }
+    if (value.length > maxLength) {
+      throw new CatalogError('TAG_TOO_LONG', `Normalized tag exceeds ${maxLength} characters`, {
+        value,
+        actual: value.length,
+        limit: maxLength,
+      });
+    }
+    const key = value.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    normalized.push(value);
+  }
+  return options.sort === false ? normalized : normalized.sort(codepointCompare);
+}
