@@ -25,3 +25,14 @@ export function sortKeysDeep(value) {
   }
   return value;
 }
+
+/** Compact canonical JSON used for checksums (key order independent). */
+export function canonicalJson(value) {
+  return JSON.stringify(sortKeysDeep(value));
+}
+
+/** Pretty, deterministic JSON used for written artifacts. */
+export function prettyJson(value) {
+  return `${JSON.stringify(sortKeysDeep(value), null, 2)}\n`;
+}
+
