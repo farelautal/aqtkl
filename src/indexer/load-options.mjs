@@ -47,3 +47,25 @@ export const DEFAULT_BUILD_OPTIONS = Object.freeze({
     verifyUnchangedChecksum: true,
   },
 });
+
+function asObject(value, label, section) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new BuildOptionsError('INVALID_BUILD_OPTIONS', `${label} must be a JSON object`, {
+      path: DEFAULT_BUILD_OPTIONS_PATH,
+      field: section,
+    });
+  }
+  return value;
+}
+
+function positiveInt(value, label, field) {
+  if (!Number.isInteger(value) || value <= 0) {
+    throw new BuildOptionsError('INVALID_BUILD_OPTIONS', `${label} must be a positive integer`, {
+      path: DEFAULT_BUILD_OPTIONS_PATH,
+      field,
+      value,
+    });
+  }
+  return value;
+}
+
