@@ -53,3 +53,52 @@ export function renderBuildReport(result) {
   return lines.join('\n');
 }
 
+export async function runBuildCli(argv = process.argv.slice(2)) {
+  const options = parseBuildArgs(argv);
+  try {
+    if (options.verify) {
+      const { verifyCatalog } = await import('./index.mjs');
+      const { join } = await import('node:path');
+      const { loadBuildOptions } = await import('../../indexer/load-options.mjs');
+      const result = await verifyCatalog({
+        root: options.root,
+        optionsPath: join(options.root, 'config', 'build-options.json'),
+      });
+      if (options.json) {
+        console.log(JSON.stringify({ ok: result.ok, issues: result.issues, entryCount: result.entryCount ?? 0 }, null, 2));
+      } else if (!result.ok) {
+        console.error('Catalog verification failed:');
+        for (const issue of result.issues) console.error(`  - ${issue.code}: ${issue.message}${issue.path ? ` (${issue.path})` : ''}`);
+      } else {
+        console.log(`Catalog OK: ${result.entryCount} article(s), checksum ${result.checksum}.`);
+      }
+      return result.ok ? EXIT_CODES.OK : EXIT_CODES.VALIDATION;
+    }
+    const { buildCatalog } = await import('./index.mjs');
+    const result = await buildCatalog({
+      root: options.root,
+      generatedOn: options.generatedOn,
+      incremental: !options.full,
+      force: options.force,
+      dryRun: options.dryRun,
+    });
+    if (options.json) {
+      console.log(JSON.stringify({
+        ok: result.ok,
+        mode: result.mode,
+        dryRun: result.dryRun,
+        entryCount: result.entryCount,
+        catalogChecksum: result.catalogChecksum,
+        written: result.written,
+        changes: result.changes,
+      }, null, 2));
+    } else {
+      console.log(renderBuildReport(result));
+    }
+    return EXIT_CODES.OK;
+  } catch (err) {
+    const pipelineError = toPipelineError(err);
+    console.error(formatDiagnostics(pipelineError));
+    return pipelineError.exitCode || EXIT_CODES.VALIDATION;
+  }
+}
