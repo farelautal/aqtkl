@@ -36,3 +36,41 @@ export function prettyJson(value) {
   return `${JSON.stringify(sortKeysDeep(value), null, 2)}\n`;
 }
 
+export function normalizeText(value, {
+  unicodeNormalization = 'NFKC',
+  collapseWhitespace = true,
+  stripControlChars = true,
+} = {}) {
+  if (typeof value !== 'string') {
+    throw new CatalogError('INVALID_TEXT', 'Expected a string for normalization', {
+      value,
+      hint: 'Provide a UTF-8 string value from validated article metadata.',
+    });
+  }
+  let result = unicodeNormalization ? value.normalize(unicodeNormalization) : value;
+  if (stripControlChars) {
+    result = result.replace(/[\u0000-\u001f\u007f]+/gu, ' ');
+  }
+  if (collapseWhitespace) {
+    result = result.replace(/\s+/gu, ' ');
+  }
+  return result.trim();
+}
+
+export function normalizeTitle(title, options = {}) {
+  const maxLength = options.maxLength ?? 200;
+  const normalized = normalizeText(title, options);
+  if (normalized.length === 0) {
+    throw new CatalogError('EMPTY_TITLE', 'Normalized article title must not be empty', {
+      value: title,
+      hint: 'Set a non-empty title in article frontmatter or the legacy heading.',
+    });
+  }
+  if (normalized.length > maxLength) {
+    throw new CatalogError('TITLE_TOO_LONG', `Normalized title exceeds ${maxLength} characters`, {
+      actual: normalized.length,
+      limit: maxLength,
+    });
+  }
+  return normalized;
+}
