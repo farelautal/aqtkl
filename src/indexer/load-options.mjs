@@ -80,3 +80,77 @@ function booleanOption(value, label, field) {
   return value;
 }
 
+export function validateBuildOptions(raw) {
+  asObject(raw, 'Build options', 'root');
+  if (raw.schemaVersion !== 1) {
+    throw new BuildOptionsError('UNSUPPORTED_BUILD_OPTIONS', 'Build options require schemaVersion 1', {
+      path: DEFAULT_BUILD_OPTIONS_PATH,
+      actual: raw.schemaVersion,
+    });
+  }
+  if (raw.checksumAlgorithm !== 'sha256') {
+    throw new BuildOptionsError('UNSUPPORTED_CHECKSUM', 'Only sha256 checksumAlgorithm is supported', {
+      path: DEFAULT_BUILD_OPTIONS_PATH,
+      actual: raw.checksumAlgorithm,
+    });
+  }
+  for (const field of ['catalogPath', 'indexPath', 'statePath']) {
+    assertSafeRelativePath(raw[field], `buildOptions.${field}`);
+  }
+  const allowedSortBy = new Set(['slug', 'title', 'titleKey', 'publish_date', 'path', 'source_filename']);
+  if (!allowedSortBy.has(raw.sortBy)) {
+    throw new BuildOptionsError('INVALID_SORT_FIELD', `Unsupported sortBy: ${raw.sortBy}`, {
+      path: DEFAULT_BUILD_OPTIONS_PATH,
+      field: 'sortBy',
+      expected: [...allowedSortBy].sort(),
+    });
+  }
+  if (!['asc', 'desc'].includes(raw.sortDirection)) {
+    throw new BuildOptionsError('INVALID_SORT_DIRECTION', `Unsupported sortDirection: ${raw.sortDirection}`, {
+      path: DEFAULT_BUILD_OPTIONS_PATH,
+      field: 'sortDirection',
+    });
+  }
+
+  const normalize = asObject(raw.normalize, 'buildOptions.normalize', 'normalize');
+  const title = asObject(normalize.title, 'buildOptions.normalize.title', 'normalize.title');
+  const tags = asObject(normalize.tags, 'buildOptions.normalize.tags', 'normalize.tags');
+  if (!['NFKC', 'NFC', 'NFD', 'NFKD'].includes(title.unicodeNormalization)) {
+    throw new BuildOptionsError('INVALID_NORMALIZATION', 'Invalid title.unicodeNormalization', {
+      path: DEFAULT_BUILD_OPTIONS_PATH,
+      field: 'normalize.title.unicodeNormalization',
+    });
+  }
+  positiveInt(title.maxLength, 'normalize.title.maxLength', 'normalize.title.maxLength');
+  booleanOption(title.collapseWhitespace, 'normalize.title.collapseWhitespace', 'normalize.title.collapseWhitespace');
+  booleanOption(title.stripControlChars, 'normalize.title.stripControlChars', 'normalize.title.stripControlChars');
+
+  if (!['NFKC', 'NFC', 'NFD', 'NFKD'].includes(tags.unicodeNormalization)) {
+    throw new BuildOptionsError('INVALID_NORMALIZATION', 'Invalid tags.unicodeNormalization', {
+      path: DEFAULT_BUILD_OPTIONS_PATH,
+      field: 'normalize.tags.unicodeNormalization',
+    });
+  }
+  positiveInt(tags.maxItems, 'normalize.tags.maxItems', 'normalize.tags.maxItems');
+  positiveInt(tags.maxLength, 'normalize.tags.maxLength', 'normalize.tags.maxLength');
+  for (const key of ['collapseWhitespace', 'stripControlChars', 'deduplicate', 'sort']) {
+    booleanOption(tags[key], `normalize.tags.${key}`, `normalize.tags.${key}`);
+  }
+
+  const index = asObject(raw.index, 'buildOptions.index', 'index');
+  for (const key of ['includeTagIndex', 'includeCategoryIndex', 'includeSourceMap', 'includeSlugMap', 'includeFileChecksums']) {
+    booleanOption(index[key], `index.${key}`, `index.${key}`);
+  }
+  positiveInt(index.maxCatalogBytes, 'index.maxCatalogBytes', 'index.maxCatalogBytes');
+
+  const incremental = asObject(raw.incremental, 'buildOptions.incremental', 'incremental');
+  booleanOption(incremental.enabled, 'incremental.enabled', 'incremental.enabled');
+  booleanOption(incremental.verifyUnchangedChecksum, 'incremental.verifyUnchangedChecksum', 'incremental.verifyUnchangedChecksum');
+
+  return {
+    ...raw,
+    catalogPath: raw.catalogPath,
+    indexPath: raw.indexPath,
+    statePath: raw.statePath,
+  };
+}
