@@ -59,3 +59,57 @@ export function deriveLegacyMetadata({ raw, body, sourceFilename, expectedSlug, 
     source_filename: basename(sourceFilename),
   };
 }
+
+export async function extractArticleMetadata(buffer, {
+  path,
+  sourceFilename,
+  expectedSlug,
+  buildOptions,
+  rules,
+  schema,
+}) {
+  const activeRules = rules ?? (await loadContentRules());
+  const activeSchema = schema ?? (await loadContentSchema());
+  const validated = validateArticleBytes(buffer, {
+    path,
+    rules: activeRules,
+    requireFrontmatter: false,
+  });
+  const raw = validated.body === buffer.toString('utf8')
+    ? buffer.toString('utf8')
+    : buffer.toString('utf8').replace(/^\uFEFF/, '');
+  const text = buffer.toString('utf8').replace(/^\uFEFF/, '');
+  const hasFrontmatter = text.startsWith(`${activeSchema.frontmatterDelimiter}\n`) ||
+    text.startsWith(`${activeSchema.frontmatterDelimiter}\r\n`) ||
+    text.trimStart().startsWith(`${activeSchema.frontmatterDelimiter}\n`);
+
+  let metadata;
+  if (hasFrontmatter) {
+    const parsed = parseArticle(text, { schema: activeSchema, sourceFilename });
+    metadata = parsed.metadata;
+    if (metadata.slug !== expectedSlug) {
+      throw new CatalogError('SLUG_MISMATCH', `Frontmatter slug ${metadata.slug} does not match manifest slug ${expectedSlug}`, {
+        path,
+        expected: expectedSlug,
+        actual: metadata.slug,
+      });
+    }
+  } else {
+    metadata = deriveLegacyMetadata({
+      raw,
+      body: validated.body,
+      sourceFilename,
+      expectedSlug,
+      buildOptions,
+    });
+    const result = validateMetadata(metadata, activeSchema);
+    if (!result.ok) {
+      const first = result.issues[0];
+      throw new CatalogError(first.code, `Derived metadata for ${path} is invalid: ${first.field}`, {
+        path,
+        issues: result.issues,
+      });
+    }
+  }
+  return { metadata, body: validated.body, stats: validated.stats };
+}
