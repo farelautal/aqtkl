@@ -25,3 +25,37 @@ export function extractPublishDate(body) {
   }
   return null;
 }
+
+export function deriveLegacyMetadata({ raw, body, sourceFilename, expectedSlug, buildOptions }) {
+  const stem = basename(sourceFilename).replace(/\.md$/i, '');
+  const parts = stem.split('-');
+  const yearMatch = /^(\d{4})(.+)$/.exec(parts[0] ?? '');
+  if (!yearMatch) {
+    throw new CatalogError('INVALID_LEGACY_FILENAME', `Cannot derive year from ${sourceFilename}`, {
+      sourceFilename,
+      hint: 'Legacy article names must start with a four-digit year.',
+    });
+  }
+  const [, year, categoryPart] = yearMatch;
+  const category = categoryPart || parts[1] || year;
+  const firstLine = (raw.replace(/^\uFEFF/, '').split(/\r?\n/)[0] ?? '').trim();
+  const titleMatch = /^【网:\s*[^】]+】(.+?)【网:\s*[^】]+】\s*$/.exec(firstLine);
+  const fallbackTitle = parts.length >= 3 ? parts.slice(1, -1).join('-') : stem;
+  const title = normalizeTitle(titleMatch?.[1] ?? fallbackTitle, buildOptions.normalize.title);
+  const publishDate = extractPublishDate(body);
+  if (!publishDate) {
+    throw new CatalogError('MISSING_PUBLISH_DATE', `Cannot derive publish_date for ${sourceFilename}`, {
+      sourceFilename,
+      hint: 'Add a date stamp to the legacy body or provide YAML frontmatter.',
+    });
+  }
+  const tags = normalizeTags([category, year, LEGACY_TAG_SUFFIX], buildOptions.normalize.tags);
+  return {
+    title,
+    category,
+    publish_date: publishDate,
+    slug: expectedSlug,
+    tags,
+    source_filename: basename(sourceFilename),
+  };
+}
