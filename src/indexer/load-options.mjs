@@ -69,3 +69,14 @@ function positiveInt(value, label, field) {
   return value;
 }
 
+function booleanOption(value, label, field) {
+  if (typeof value !== 'boolean') {
+    throw new BuildOptionsError('INVALID_BUILD_OPTIONS', `${label} must be a boolean`, {
+      path: DEFAULT_BUILD_OPTIONS_PATH,
+      field,
+      value,
+    });
+  }
+  return value;
+}
+
