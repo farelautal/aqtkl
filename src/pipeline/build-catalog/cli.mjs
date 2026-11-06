@@ -102,3 +102,8 @@ export async function runBuildCli(argv = process.argv.slice(2)) {
     return pipelineError.exitCode || EXIT_CODES.VALIDATION;
   }
 }
+
+if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1].replace(/\\/g, '/')}`).href) {
+  const code = await runBuildCli(process.argv.slice(2));
+  if (typeof code === 'number') process.exitCode = code;
+}
