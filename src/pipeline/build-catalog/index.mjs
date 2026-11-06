@@ -212,3 +212,31 @@ async function fileMatches(filePath, expectedJson) {
     return false;
   }
 }
+
+export async function verifyCatalog({ root = ROOT, optionsPath } = {}) {
+  const options = await loadBuildOptions(optionsPath ?? join(root, 'config', 'build-options.json'));
+  const [catalog, index, state] = await Promise.all([
+    loadExistingJson(join(root, options.catalogPath)),
+    loadExistingJson(join(root, options.indexPath)),
+    loadBuildState(join(root, options.statePath)),
+  ]);
+  const issues = [];
+  if (!catalog || !index || !state) {
+    issues.push({ code: 'MISSING_ARTIFACT', message: 'Run npm run build:index to generate catalog artifacts' });
+    return { ok: false, issues };
+  }
+  if (catalog.catalogChecksum !== index.checksum || catalog.catalogChecksum !== state.catalogChecksum) {
+    issues.push({ code: 'CATALOG_CHECKSUM_MISMATCH', message: 'Catalog, index, and state checksums disagree' });
+  }
+  for (const entry of catalog.entries ?? []) {
+    const info = await fileDigest(join(root, entry.path));
+    if (info.checksum !== entry.sha256 || info.bytes !== entry.bytes) {
+      issues.push({ code: 'ARTICLE_DRIFT', path: entry.path, message: 'Article changed since indexing' });
+    }
+    const stateRecord = state.files?.[entry.path];
+    if (!stateRecord || stateRecord.entryChecksum !== entry.entryChecksum) {
+      issues.push({ code: 'STATE_DRIFT', path: entry.path, message: 'Catalog entry differs from build state' });
+    }
+  }
+  return { ok: issues.length === 0, issues, entryCount: catalog.entryCount, checksum: catalog.catalogChecksum };
+}
