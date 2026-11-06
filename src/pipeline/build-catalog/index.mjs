@@ -46,3 +46,151 @@ function makeReadOps(read = readFile) {
   return read;
 }
 
+export async function buildCatalog({
+  root = ROOT,
+  generatedOn = null,
+  incremental = true,
+  force = false,
+  dryRun = false,
+  options: optionOverrides = {},
+  optionsPath,
+  read = makeReadOps(),
+} = {}) {
+  const config = await loadConfig(root);
+  const manifest = await loadManifest(root, config);
+  const baseOptions = await loadBuildOptions(
+    optionsPath ?? join(root, 'config', 'build-options.json'),
+  );
+  const options = Object.keys(optionOverrides).length > 0
+    ? mergeBuildOptions(baseOptions, optionOverrides)
+    : baseOptions;
+
+  const rules = await loadContentRules(join(root, 'config', 'content-rules.json'));
+  const schema = await loadContentSchema(join(root, 'config', 'content-schema.json'));
+  const fingerprint = optionsFingerprint(options, config, config.manifestPath);
+  const manifestFingerprint = sha256(Buffer.from(prettyJson(manifest.entries), 'utf8'));
+
+  const statePath = join(root, options.statePath);
+  const previousState = incremental && options.incremental.enabled
+    ? await loadBuildState(statePath)
+    : null;
+
+  const inputs = [];
+  for (const entry of manifest.entries) {
+    const filePath = join(root, entry.destinationPath);
+    let buffer;
+    try {
+      buffer = await read(filePath);
+    } catch (err) {
+      throw new CatalogError('IO_READ_FAILED', `Cannot read article ${entry.destinationPath}: ${err.message}`, {
+        path: entry.destinationPath,
+        cause: err.code,
+      });
+    }
+    if (sha256(buffer) !== entry.sha256) {
+      throw new CatalogError('CHECKSUM_MISMATCH', `Article checksum differs from manifest: ${entry.destinationPath}`, {
+        path: entry.destinationPath,
+        expected: entry.sha256,
+        actual: sha256(buffer),
+        hint: 'Run npm run validate:content (or update the migration manifest) before indexing.',
+      });
+    }
+    const { metadata } = await extractArticleMetadata(buffer, {
+      path: entry.destinationPath,
+      sourceFilename: entry.originalPath.split('/').pop(),
+      expectedSlug: entry.slug,
+      buildOptions: options,
+      rules,
+      schema,
+    });
+    const catalogEntry = buildCatalogEntry({
+      metadata,
+      path: entry.destinationPath,
+      source: entry.originalPath,
+      bytes: buffer.length,
+      checksum: entry.sha256,
+      buildOptions: options,
+    });
+    inputs.push(catalogEntry);
+  }
+
+  const changes = classifyChanges(previousState, inputs, {
+    optionsFingerprint: fingerprint,
+    verifyUnchangedChecksum: options.incremental.verifyUnchangedChecksum,
+  });
+  const mustRebuild = force || !previousState || changes.reprocessed > 0 ||
+    changes.removed.length > 0 || changes.optionsChanged ||
+    previousState.manifestFingerprint !== manifestFingerprint;
+
+  const { catalog, index } = buildCatalogIndex(inputs, { options, generatedOn });
+  catalog.indexPath = options.indexPath;
+  catalog.statePath = options.statePath;
+  catalog.buildOptionsPath = 'config/build-options.json';
+  index.catalogPath = options.catalogPath;
+  index.statePath = options.statePath;
+
+  const state = makeBuildState({
+    entries: catalog.entries,
+    index,
+    optionsFingerprint: fingerprint,
+    generatedOn,
+  });
+  state.manifestFingerprint = manifestFingerprint;
+
+  const catalogJson = prettyJson(catalog);
+  const indexJson = prettyJson(index);
+  const stateJson = prettyJson(state);
+  const maxCatalogBytes = options.index.maxCatalogBytes;
+  if (Buffer.byteLength(catalogJson, 'utf8') > maxCatalogBytes) {
+    throw new BuildOptionsError('CATALOG_TOO_LARGE', 'Generated catalog exceeds index.maxCatalogBytes', {
+      actual: Buffer.byteLength(catalogJson, 'utf8'),
+      limit: maxCatalogBytes,
+    });
+  }
+
+  const previousCatalog = previousState
+    ? await loadExistingJson(join(root, options.catalogPath))
+    : null;
+  const catalogChanged = !previousCatalog ||
+    previousCatalog.catalogChecksum !== catalog.catalogChecksum ||
+    previousCatalog.indexPath !== catalog.indexPath ||
+    previousCatalog.statePath !== catalog.statePath ||
+    previousCatalog.buildOptionsPath !== catalog.buildOptionsPath;
+  const indexChanged = catalogChanged || !await fileMatches(join(root, options.indexPath), indexJson);
+  const stateChanged = !previousState ||
+    previousState.catalogChecksum !== state.catalogChecksum ||
+    previousState.optionsFingerprint !== state.optionsFingerprint ||
+    previousState.manifestFingerprint !== state.manifestFingerprint;
+
+  if (!dryRun && catalogChanged) await writeJsonArtifact(join(root, options.catalogPath), catalog);
+  if (!dryRun && indexChanged) await writeJsonArtifact(join(root, options.indexPath), index);
+  if (!dryRun && stateChanged) await writeJsonArtifact(statePath, state);
+
+  return {
+    ok: true,
+    mode: mustRebuild ? (previousState ? 'incremental' : 'full') : 'incremental',
+    dryRun,
+    generatedOn,
+    entryCount: catalog.entryCount,
+    catalogChecksum: catalog.catalogChecksum,
+    written: {
+      catalog: !dryRun && catalogChanged,
+      index: !dryRun && indexChanged,
+      state: !dryRun && stateChanged,
+    },
+    changes: {
+      mode: changes.mode,
+      added: changes.added.map((e) => e.slug),
+      changed: changes.changed.map((e) => e.slug),
+      unchanged: changes.unchanged.map((e) => e.slug),
+      removed: changes.removed,
+      optionsChanged: changes.optionsChanged,
+      reprocessed: changes.reprocessed,
+      reused: changes.reused,
+      total: changes.total,
+    },
+    catalog,
+    index,
+    state,
+  };
+}
