@@ -203,3 +203,12 @@ async function loadExistingJson(filePath) {
     return null;
   }
 }
+
+async function fileMatches(filePath, expectedJson) {
+  try {
+    const raw = await readFile(filePath, 'utf8');
+    return raw === expectedJson;
+  } catch {
+    return false;
+  }
+}
