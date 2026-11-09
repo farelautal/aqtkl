@@ -1,0 +1,1071 @@
+{
+  "schemaVersion": 1,
+  "generatedOn": null,
+  "policy": "flag_for_review",
+  "defaultAction": "hold_for_review",
+  "counts": {
+    "scanned": 10,
+    "queued": 10,
+    "publishAllowed": 0,
+    "byCategory": {
+      "download_cta": 10,
+      "high_risk_claims": 10,
+      "invitation_code_cta": 10,
+      "regulated_gambling": 10
+    }
+  },
+  "items": [
+    {
+      "path": "content/articles/2026发展规划-大发彩神快3终于明白了倍投必死-曼波专栏.md",
+      "slug": "2026发展规划-大发彩神快3终于明白了倍投必死-曼波专栏",
+      "title": "2026发展规划-大发彩神快3终于明白了倍投必死-曼波专栏",
+      "status": "pending_review",
+      "action": "hold_for_review",
+      "severity": "critical",
+      "categories": [
+        "download_cta",
+        "high_risk_claims",
+        "invitation_code_cta",
+        "regulated_gambling"
+      ],
+      "matchCount": 48,
+      "checksum": "6487f8919902cc948daf90f8049a4e8cf8e0f2501ab2a6c47251a71544ae5339",
+      "findings": [
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "大发",
+          "line": 1,
+          "snippet": "【网: ❻❼𝙃𝙁·𝘾𝘾】大发彩神快3终于明白了倍投必死【网: 𝙃𝙁❾❾·𝘾𝘾】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "彩神",
+          "line": 1,
+          "snippet": "【网: ❻❼𝙃𝙁·𝘾𝘾】大发彩神快3终于明白了倍投必死【网: 𝙃𝙁❾❾·𝘾𝘾】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "快3",
+          "line": 1,
+          "snippet": "【网: ❻❼𝙃𝙁·𝘾𝘾】大发彩神快3终于明白了倍投必死【网: 𝙃𝙁❾❾·𝘾𝘾】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "倍投",
+          "line": 1,
+          "snippet": "❻❼𝙃𝙁·𝘾𝘾】大发彩神快3终于明白了倍投必死【网: 𝙃𝙁❾❾·𝘾𝘾】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "购彩",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 5,
+          "snippet": "✅出款【最稳】上分即送【笔笔返】【带赚包赔】✅"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "提分",
+          "line": 7,
+          "snippet": "👉【万人群聊，提分秒到】免费技巧，3期必中计划，轻松上岸✨若曦"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "大发",
+          "line": 9,
+          "snippet": "![大发彩神快3终于明白了倍投必死](https://i.postimg.cc/25vtZ3Js/HF9"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "彩神",
+          "line": 9,
+          "snippet": "![大发彩神快3终于明白了倍投必死](https://i.postimg.cc/25vtZ3Js/HF99-"
+        }
+      ]
+    },
+    {
+      "path": "content/articles/2026观察精选-快3购彩app下载安装-曼波专栏.md",
+      "slug": "2026观察精选-快3购彩app下载安装-曼波专栏",
+      "title": "2026观察精选-快3购彩app下载安装-曼波专栏",
+      "status": "pending_review",
+      "action": "hold_for_review",
+      "severity": "critical",
+      "categories": [
+        "download_cta",
+        "high_risk_claims",
+        "invitation_code_cta",
+        "regulated_gambling"
+      ],
+      "matchCount": 48,
+      "checksum": "3e52b3f6b31921c96abcafe655afb543b3e8e052547d182af3911ab0a5e4db3c",
+      "findings": [
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "快3",
+          "line": 1,
+          "snippet": "【网: ❻❼𝙃𝙁·𝘾𝘾】快3购彩app下载安装【网: 𝙃𝙁❾❾·𝘾𝘾】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "购彩",
+          "line": 1,
+          "snippet": "【网: ❻❼𝙃𝙁·𝘾𝘾】快3购彩app下载安装【网: 𝙃𝙁❾❾·𝘾𝘾】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "购彩",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 5,
+          "snippet": "✅出款【最稳】上分即送【笔笔返】【带赚包赔】✅"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "提分",
+          "line": 7,
+          "snippet": "👉【万人群聊，提分秒到】免费技巧，3期必中计划，轻松上岸✨若曦"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "快3",
+          "line": 9,
+          "snippet": "![快3购彩app下载安装](https://i.postimg.cc/25vtZ3Js/HF99-CC"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "购彩",
+          "line": 9,
+          "snippet": "![快3购彩app下载安装](https://i.postimg.cc/25vtZ3Js/HF99-CC.j"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        }
+      ]
+    },
+    {
+      "path": "content/articles/2026官方策略-大发带单回血上岸计划-曼波专栏.md",
+      "slug": "2026官方策略-大发带单回血上岸计划-曼波专栏",
+      "title": "2026官方策略-大发带单回血上岸计划-曼波专栏",
+      "status": "pending_review",
+      "action": "hold_for_review",
+      "severity": "critical",
+      "categories": [
+        "download_cta",
+        "high_risk_claims",
+        "invitation_code_cta",
+        "regulated_gambling"
+      ],
+      "matchCount": 59,
+      "checksum": "88c568e023ce8545053b9dde31b291526ac059945689ecf2a0e7d4bbe520917d",
+      "findings": [
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "大发",
+          "line": 1,
+          "snippet": "【网: ❻❼𝙃𝙁·𝘾𝘾】大发带单回血上岸计划【网: 𝙃𝙁❾❾·𝘾𝘾】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "购彩",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 5,
+          "snippet": "✅出款【最稳】上分即送【笔笔返】【带赚包赔】✅"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "提分",
+          "line": 7,
+          "snippet": "👉【万人群聊，提分秒到】免费技巧，3期必中计划，轻松上岸✨若曦"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "大发",
+          "line": 9,
+          "snippet": "![大发带单回血上岸计划](https://i.postimg.cc/25vtZ3Js/HF99-CC."
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 25,
+          "snippet": "➡️💵充值钜惠｜上分｜即送｜笔笔返"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "打码",
+          "line": 27,
+          "snippet": "➡️💵每日打码｜返点｜一直送+无限领"
+        }
+      ]
+    },
+    {
+      "path": "content/articles/2026瀚闻-快3小单导师计划-曼波专栏.md",
+      "slug": "2026瀚闻-快3小单导师计划-曼波专栏",
+      "title": "2026瀚闻-快3小单导师计划-曼波专栏",
+      "status": "pending_review",
+      "action": "hold_for_review",
+      "severity": "critical",
+      "categories": [
+        "download_cta",
+        "high_risk_claims",
+        "invitation_code_cta",
+        "regulated_gambling"
+      ],
+      "matchCount": 45,
+      "checksum": "2d2314a6a7801500bb00da4a247842dde36b1d4e8404fb592bed653f89c694fe",
+      "findings": [
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "快3",
+          "line": 1,
+          "snippet": "【网: ❻❼𝙃𝙁·𝘾𝘾】快3小单导师计划【网: 𝙃𝙁❾❾·𝘾𝘾】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "购彩",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 5,
+          "snippet": "✅出款【最稳】上分即送【笔笔返】【带赚包赔】✅"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "提分",
+          "line": 7,
+          "snippet": "👉【万人群聊，提分秒到】免费技巧，3期必中计划，轻松上岸✨若曦"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "快3",
+          "line": 9,
+          "snippet": "![快3小单导师计划](https://i.postimg.cc/25vtZ3Js/HF99-CC.jp"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 25,
+          "snippet": "➡️💵充值钜惠｜上分｜即送｜笔笔返"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "打码",
+          "line": 27,
+          "snippet": "➡️💵每日打码｜返点｜一直送+无限领"
+        }
+      ]
+    },
+    {
+      "path": "content/articles/2026今日盘点-大发最高直属邀请码平台-曼波专栏.md",
+      "slug": "2026今日盘点-大发最高直属邀请码平台-曼波专栏",
+      "title": "2026今日盘点-大发最高直属邀请码平台-曼波专栏",
+      "status": "pending_review",
+      "action": "hold_for_review",
+      "severity": "critical",
+      "categories": [
+        "download_cta",
+        "high_risk_claims",
+        "invitation_code_cta",
+        "regulated_gambling"
+      ],
+      "matchCount": 45,
+      "checksum": "0d732385a590e54f0ab2ae7b3007cdb65928ae2f578a8ab0c88bdb7a2b76190a",
+      "findings": [
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "大发",
+          "line": 1,
+          "snippet": "【网: ❻❼𝙃𝙁·𝘾𝘾】大发最高直属邀请码平台【网: 𝙃𝙁❾❾·𝘾𝘾】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "购彩",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 5,
+          "snippet": "✅出款【最稳】上分即送【笔笔返】【带赚包赔】✅"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "提分",
+          "line": 7,
+          "snippet": "👉【万人群聊，提分秒到】免费技巧，3期必中计划，轻松上岸✨若曦"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "大发",
+          "line": 9,
+          "snippet": "![大发最高直属邀请码平台](https://i.postimg.cc/25vtZ3Js/HF99-CC"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 25,
+          "snippet": "➡️💵充值钜惠｜上分｜即送｜笔笔返"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "打码",
+          "line": 27,
+          "snippet": "➡️💵每日打码｜返点｜一直送+无限领"
+        }
+      ]
+    },
+    {
+      "path": "content/articles/2026进阶知识-大小单双内部计划-曼波专栏.md",
+      "slug": "2026进阶知识-大小单双内部计划-曼波专栏",
+      "title": "2026进阶知识-大小单双内部计划-曼波专栏",
+      "status": "pending_review",
+      "action": "hold_for_review",
+      "severity": "critical",
+      "categories": [
+        "download_cta",
+        "high_risk_claims",
+        "invitation_code_cta",
+        "regulated_gambling"
+      ],
+      "matchCount": 38,
+      "checksum": "f0530fafb41e4dfab369b045e6ca9db22eacf3f70164c730e4ea5b61884c02e0",
+      "findings": [
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "购彩",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 5,
+          "snippet": "✅出款【最稳】上分即送【笔笔返】【带赚包赔】✅"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "提分",
+          "line": 7,
+          "snippet": "👉【万人群聊，提分秒到】免费技巧，3期必中计划，轻松上岸✨若曦"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 25,
+          "snippet": "➡️💵充值钜惠｜上分｜即送｜笔笔返"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "打码",
+          "line": 27,
+          "snippet": "➡️💵每日打码｜返点｜一直送+无限领"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "返点",
+          "line": 27,
+          "snippet": "➡️💵每日打码｜返点｜一直送+无限领"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "注单",
+          "line": 29,
+          "snippet": "➡️💵幸运注单｜分享｜领：18888"
+        }
+      ]
+    },
+    {
+      "path": "content/articles/2026科普看点-大发云彩神最高邀请码-曼波专栏.md",
+      "slug": "2026科普看点-大发云彩神最高邀请码-曼波专栏",
+      "title": "2026科普看点-大发云彩神最高邀请码-曼波专栏",
+      "status": "pending_review",
+      "action": "hold_for_review",
+      "severity": "critical",
+      "categories": [
+        "download_cta",
+        "high_risk_claims",
+        "invitation_code_cta",
+        "regulated_gambling"
+      ],
+      "matchCount": 48,
+      "checksum": "66f05fbed5cb89c2de69a6d59dcc54b9b97f13b5efc3255d59eed90d5aade494",
+      "findings": [
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "大发",
+          "line": 1,
+          "snippet": "【网: ❻❼𝙃𝙁·𝘾𝘾】大发云彩神最高邀请码【网: 𝙃𝙁❾❾·𝘾𝘾】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "彩神",
+          "line": 1,
+          "snippet": "【网: ❻❼𝙃𝙁·𝘾𝘾】大发云彩神最高邀请码【网: 𝙃𝙁❾❾·𝘾𝘾】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "购彩",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 5,
+          "snippet": "✅出款【最稳】上分即送【笔笔返】【带赚包赔】✅"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "提分",
+          "line": 7,
+          "snippet": "👉【万人群聊，提分秒到】免费技巧，3期必中计划，轻松上岸✨若曦"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "大发",
+          "line": 9,
+          "snippet": "![大发云彩神最高邀请码](https://i.postimg.cc/25vtZ3Js/HF99-CC."
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "彩神",
+          "line": 9,
+          "snippet": "![大发云彩神最高邀请码](https://i.postimg.cc/25vtZ3Js/HF99-CC.jpg"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        }
+      ]
+    },
+    {
+      "path": "content/articles/2026秒懂全书-彩票767老版app下载-曼波专栏.md",
+      "slug": "2026秒懂全书-彩票767老版app下载-曼波专栏",
+      "title": "2026秒懂全书-彩票767老版app下载-曼波专栏",
+      "status": "pending_review",
+      "action": "hold_for_review",
+      "severity": "critical",
+      "categories": [
+        "download_cta",
+        "high_risk_claims",
+        "invitation_code_cta",
+        "regulated_gambling"
+      ],
+      "matchCount": 45,
+      "checksum": "8a785ccedd8596d6933665dba081347098547bdd96d8b5a3e1ed033cbeab0742",
+      "findings": [
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "彩票",
+          "line": 1,
+          "snippet": "【网: ❻❼𝙃𝙁·𝘾𝘾】彩票767老版app下载【网: 𝙃𝙁❾❾·𝘾𝘾】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "购彩",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 5,
+          "snippet": "✅出款【最稳】上分即送【笔笔返】【带赚包赔】✅"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "提分",
+          "line": 7,
+          "snippet": "👉【万人群聊，提分秒到】免费技巧，3期必中计划，轻松上岸✨若曦"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "彩票",
+          "line": 9,
+          "snippet": "![彩票767老版app下载](https://i.postimg.cc/25vtZ3Js/HF99-C"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 25,
+          "snippet": "➡️💵充值钜惠｜上分｜即送｜笔笔返"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "打码",
+          "line": 27,
+          "snippet": "➡️💵每日打码｜返点｜一直送+无限领"
+        }
+      ]
+    },
+    {
+      "path": "content/articles/2026认知提升-幸运购彩官网入口-曼波专栏.md",
+      "slug": "2026认知提升-幸运购彩官网入口-曼波专栏",
+      "title": "2026认知提升-幸运购彩官网入口-曼波专栏",
+      "status": "pending_review",
+      "action": "hold_for_review",
+      "severity": "critical",
+      "categories": [
+        "download_cta",
+        "high_risk_claims",
+        "invitation_code_cta",
+        "regulated_gambling"
+      ],
+      "matchCount": 45,
+      "checksum": "90192c7f3834ea2fa19ffbb98cee2cefe97f5b4ef27440d7563581a07c03805b",
+      "findings": [
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "幸运购彩",
+          "line": 1,
+          "snippet": "【网: ❻❼𝙃𝙁·𝘾𝘾】幸运购彩官网入口【网: 𝙃𝙁❾❾·𝘾𝘾】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "购彩",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 5,
+          "snippet": "✅出款【最稳】上分即送【笔笔返】【带赚包赔】✅"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "提分",
+          "line": 7,
+          "snippet": "👉【万人群聊，提分秒到】免费技巧，3期必中计划，轻松上岸✨若曦"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "幸运购彩",
+          "line": 9,
+          "snippet": "![幸运购彩官网入口](https://i.postimg.cc/25vtZ3Js/HF99-CC.jpg)"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 25,
+          "snippet": "➡️💵充值钜惠｜上分｜即送｜笔笔返"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "打码",
+          "line": 27,
+          "snippet": "➡️💵每日打码｜返点｜一直送+无限领"
+        }
+      ]
+    },
+    {
+      "path": "content/articles/2026专家指南-娱乐中心-大厅welcome-曼波专栏.md",
+      "slug": "2026专家指南-娱乐中心-大厅welcome-曼波专栏",
+      "title": "2026专家指南-娱乐中心-大厅welcome-曼波专栏",
+      "status": "pending_review",
+      "action": "hold_for_review",
+      "severity": "critical",
+      "categories": [
+        "download_cta",
+        "high_risk_claims",
+        "invitation_code_cta",
+        "regulated_gambling"
+      ],
+      "matchCount": 38,
+      "checksum": "0b80162de45304341337429d2f45ba87f54b5ce2cfa98a01c1318145875eb608",
+      "findings": [
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "娱乐中心",
+          "line": 1,
+          "snippet": "【网: ❻❼𝙃𝙁·𝘾𝘾】娱乐中心-大厅welcome【网: 𝙃𝙁❾❾·𝘾𝘾】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "购彩",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 3,
+          "snippet": "✅【稳台购彩】赔率【最高】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 5,
+          "snippet": "✅出款【最稳】上分即送【笔笔返】【带赚包赔】✅"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "提分",
+          "line": 7,
+          "snippet": "👉【万人群聊，提分秒到】免费技巧，3期必中计划，轻松上岸✨若曦"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "娱乐中心",
+          "line": 9,
+          "snippet": "![娱乐中心-大厅welcome](https://i.postimg.cc/25vtZ3Js/HF99-C"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "赔率",
+          "line": 13,
+          "snippet": "💝上分即送丨笔笔返！💎全网最高赔率！💰直接访问：👉【 WWW.67𝙃𝙁.𝘾𝘾 】"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "上分",
+          "line": 25,
+          "snippet": "➡️💵充值钜惠｜上分｜即送｜笔笔返"
+        },
+        {
+          "ruleId": "regulated_gambling",
+          "category": "regulated_gambling",
+          "severity": "high",
+          "term": "打码",
+          "line": 27,
+          "snippet": "➡️💵每日打码｜返点｜一直送+无限领"
+        }
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "COMPLIANCE_REVIEW_REQUIRED",
+      "severity": "warning",
+      "message": "content/articles/2026专家指南-娱乐中心-大厅welcome-曼波专栏.md flagged (download_cta, high_risk_claims, invitation_code_cta, regulated_gambling); held for review",
+      "path": "content/articles/2026专家指南-娱乐中心-大厅welcome-曼波专栏.md",
+      "hint": "Review findings in data/review-queue.json before publishing."
+    },
+    {
+      "code": "COMPLIANCE_REVIEW_REQUIRED",
+      "severity": "warning",
+      "message": "content/articles/2026今日盘点-大发最高直属邀请码平台-曼波专栏.md flagged (download_cta, high_risk_claims, invitation_code_cta, regulated_gambling); held for review",
+      "path": "content/articles/2026今日盘点-大发最高直属邀请码平台-曼波专栏.md",
+      "hint": "Review findings in data/review-queue.json before publishing."
+    },
+    {
+      "code": "COMPLIANCE_REVIEW_REQUIRED",
+      "severity": "warning",
+      "message": "content/articles/2026发展规划-大发彩神快3终于明白了倍投必死-曼波专栏.md flagged (download_cta, high_risk_claims, invitation_code_cta, regulated_gambling); held for review",
+      "path": "content/articles/2026发展规划-大发彩神快3终于明白了倍投必死-曼波专栏.md",
+      "hint": "Review findings in data/review-queue.json before publishing."
+    },
+    {
+      "code": "COMPLIANCE_REVIEW_REQUIRED",
+      "severity": "warning",
+      "message": "content/articles/2026官方策略-大发带单回血上岸计划-曼波专栏.md flagged (download_cta, high_risk_claims, invitation_code_cta, regulated_gambling); held for review",
+      "path": "content/articles/2026官方策略-大发带单回血上岸计划-曼波专栏.md",
+      "hint": "Review findings in data/review-queue.json before publishing."
+    },
+    {
+      "code": "COMPLIANCE_REVIEW_REQUIRED",
+      "severity": "warning",
+      "message": "content/articles/2026瀚闻-快3小单导师计划-曼波专栏.md flagged (download_cta, high_risk_claims, invitation_code_cta, regulated_gambling); held for review",
+      "path": "content/articles/2026瀚闻-快3小单导师计划-曼波专栏.md",
+      "hint": "Review findings in data/review-queue.json before publishing."
+    },
+    {
+      "code": "COMPLIANCE_REVIEW_REQUIRED",
+      "severity": "warning",
+      "message": "content/articles/2026科普看点-大发云彩神最高邀请码-曼波专栏.md flagged (download_cta, high_risk_claims, invitation_code_cta, regulated_gambling); held for review",
+      "path": "content/articles/2026科普看点-大发云彩神最高邀请码-曼波专栏.md",
+      "hint": "Review findings in data/review-queue.json before publishing."
+    },
+    {
+      "code": "COMPLIANCE_REVIEW_REQUIRED",
+      "severity": "warning",
+      "message": "content/articles/2026秒懂全书-彩票767老版app下载-曼波专栏.md flagged (download_cta, high_risk_claims, invitation_code_cta, regulated_gambling); held for review",
+      "path": "content/articles/2026秒懂全书-彩票767老版app下载-曼波专栏.md",
+      "hint": "Review findings in data/review-queue.json before publishing."
+    },
+    {
+      "code": "COMPLIANCE_REVIEW_REQUIRED",
+      "severity": "warning",
+      "message": "content/articles/2026观察精选-快3购彩app下载安装-曼波专栏.md flagged (download_cta, high_risk_claims, invitation_code_cta, regulated_gambling); held for review",
+      "path": "content/articles/2026观察精选-快3购彩app下载安装-曼波专栏.md",
+      "hint": "Review findings in data/review-queue.json before publishing."
+    },
+    {
+      "code": "COMPLIANCE_REVIEW_REQUIRED",
+      "severity": "warning",
+      "message": "content/articles/2026认知提升-幸运购彩官网入口-曼波专栏.md flagged (download_cta, high_risk_claims, invitation_code_cta, regulated_gambling); held for review",
+      "path": "content/articles/2026认知提升-幸运购彩官网入口-曼波专栏.md",
+      "hint": "Review findings in data/review-queue.json before publishing."
+    },
+    {
+      "code": "COMPLIANCE_REVIEW_REQUIRED",
+      "severity": "warning",
+      "message": "content/articles/2026进阶知识-大小单双内部计划-曼波专栏.md flagged (download_cta, high_risk_claims, invitation_code_cta, regulated_gambling); held for review",
+      "path": "content/articles/2026进阶知识-大小单双内部计划-曼波专栏.md",
+      "hint": "Review findings in data/review-queue.json before publishing."
+    }
+  ]
+}
