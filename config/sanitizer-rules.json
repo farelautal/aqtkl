@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "description": "Deterministic Markdown sanitization rules applied to text outside fenced code blocks.",
+  "maxChars": 1000000,
+  "blockTags": [
+    "script",
+    "style",
+    "iframe",
+    "object",
+    "embed",
+    "applet",
+    "svg",
+    "math",
+    "form",
+    "template",
+    "noscript",
+    "frame",
+    "frameset",
+    "textarea",
+    "title"
+  ],
+  "inlineAllowlist": ["a", "br", "b", "i", "em", "strong", "code", "del", "s", "sub", "sup", "span", "p", "blockquote"],
+  "allowedSchemes": ["http", "https", "mailto", "tel"],
+  "blockedSchemes": ["javascript", "vbscript", "data", "file", "blob"],
+  "headingAnchorMaxLength": 96
+}
