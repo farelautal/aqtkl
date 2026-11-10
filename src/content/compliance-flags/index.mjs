@@ -132,3 +132,19 @@ export function scanForFlags(body, { source = 'memory', rules } = {}) {
     matches,
   };
 }
+
+// Used only when a caller does not supply rules in a synchronous context.
+function loadComplianceRulesSyncFallback() {
+  return [
+    { id: 'regulated_gambling', category: 'regulated_gambling', severity: 'high', patterns: ['快3', '彩票', '购彩', '投注', '下注', '赔率', '倍投', '打码', '上分', '提分', '返点', '注单', '私彩', '彩神', '大发', '幸运购彩', '娱乐中心'] },
+    { id: 'download_cta', category: 'download_cta', severity: 'high', patterns: ['app下载', '下载安装', '客户端下载', '老版app', '官网入口', '安卓下载', 'ios下载', '立即下载', '点击进入', '直接访问'] },
+    { id: 'invitation_code_cta', category: 'invitation_code_cta', severity: 'high', patterns: ['邀请码', '直属邀请', '最高邀请码', '导师计划', '带单', '加群', '群聊', '代理', '首存', '充值', '注册即可', '新人福利'] },
+    { id: 'high_risk_claims', category: 'high_risk_claims', severity: 'critical', patterns: ['必中', '稳赚', '包赔', '回血', '上岸', '必死', '稳台', '稳赚不赔', '轻松上岸', '内部计划'] },
+  ];
+}
+
+/**
+ * Evaluate a collection of articles and build a deterministic review queue.
+ * Any flagged article receives status `pending_review` and must be explicitly
+ * approved before publication.
+ */
