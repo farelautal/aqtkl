@@ -148,3 +148,62 @@ function loadComplianceRulesSyncFallback() {
  * Any flagged article receives status `pending_review` and must be explicitly
  * approved before publication.
  */
+export function buildReviewQueue(articles, { rules, generatedOn = null, schemaVersion = 1 } = {}) {
+  if (!Array.isArray(articles)) {
+    throw new ComplianceError('INVALID_INPUT', 'buildReviewQueue expects an array of articles');
+  }
+  const activeRules = rules ? validateComplianceRules(rules) : null;
+  const items = [];
+  const diagnostics = [];
+  for (const article of articles) {
+    if (!article || typeof article !== 'object' || typeof article.path !== 'string' || typeof article.body !== 'string') {
+      throw new ComplianceError('INVALID_ARTICLE', 'Each article requires string path and body');
+    }
+    const result = scanForFlags(article.body, { source: article.path, rules: activeRules });
+    if (!result.flagged) continue;
+    items.push({
+      path: article.path,
+      slug: article.slug ?? article.path.replace(/^.*\//, '').replace(/\.md$/i, ''),
+      title: article.title ?? null,
+      status: 'pending_review',
+      action: 'hold_for_review',
+      severity: result.severity,
+      categories: result.categories,
+      matchCount: result.matchCount,
+      checksum: sha256(Buffer.from(article.body, 'utf8')),
+      findings: result.matches.slice(0, 10),
+    });
+    diagnostics.push(makeDiagnostic({
+      code: 'COMPLIANCE_REVIEW_REQUIRED',
+      message: `${article.path} flagged (${result.categories.join(', ')}); held for review`,
+      severity: 'warning',
+      path: article.path,
+      hint: 'Review findings in data/review-queue.json before publishing.',
+    }));
+  }
+  items.sort((a, b) => a.path.localeCompare(b.path));
+  return {
+    schemaVersion,
+    generatedOn,
+    policy: 'flag_for_review',
+    defaultAction: 'hold_for_review',
+    counts: {
+      scanned: articles.length,
+      queued: items.length,
+      publishAllowed: articles.length - items.length,
+      byCategory: items.reduce((acc, item) => {
+        for (const category of item.categories) acc[category] = (acc[category] ?? 0) + 1;
+        return acc;
+      }, {}),
+    },
+    items,
+    diagnostics,
+  };
+}
+
+export async function writeReviewQueue(queue, queuePath = join(process.cwd(), REVIEW_QUEUE_PATH)) {
+  const { mkdir, writeFile } = await import('node:fs/promises');
+  await mkdir(join(queuePath, '..'), { recursive: true });
+  await writeFile(queuePath, `${JSON.stringify(queue, null, 2)}\n`, 'utf8');
+  return queuePath;
+}
