@@ -82,3 +82,53 @@ function findLineSnippet(lines, lineNumber, match, maxLength) {
 }
 
 /** Flag lines in an article body that match configured high-risk rules. */
+export function scanForFlags(body, { source = 'memory', rules } = {}) {
+  if (typeof body !== 'string') {
+    throw new ComplianceError('INVALID_INPUT', 'scanForFlags expects a Markdown string', { details: { source } });
+  }
+  const activeRules = rules ? validateComplianceRules(rules) : null;
+  const ruleSet = activeRules?.rules ?? loadComplianceRulesSyncFallback();
+  const snippetMaxLength = activeRules?.snippetMaxLength ?? 140;
+  const maxMatchesPerRule = activeRules?.maxMatchesPerRule ?? 25;
+  const lines = body.split(/\r?\n/);
+  const matches = [];
+  const categories = new Set();
+  const severities = new Set();
+
+  for (const rule of ruleSet) {
+    const pattern = new RegExp(rule.patterns.map(escapeRegExp).join('|'), 'gi');
+    let count = 0;
+    for (const [lineIndex, line] of lines.entries()) {
+      if (count >= maxMatchesPerRule) break;
+      pattern.lastIndex = 0;
+      let match;
+      while ((match = pattern.exec(line)) !== null) {
+        if (count >= maxMatchesPerRule) break;
+        matches.push({
+          ruleId: rule.id,
+          category: rule.category ?? rule.id,
+          severity: rule.severity ?? 'high',
+          term: match[0],
+          line: lineIndex + 1,
+          snippet: findLineSnippet(lines, lineIndex + 1, match, snippetMaxLength),
+        });
+        categories.add(rule.category ?? rule.id);
+        severities.add(rule.severity ?? 'high');
+        count += 1;
+        if (match[0].length === 0) pattern.lastIndex += 1;
+      }
+    }
+  }
+
+  const severityRank = { info: 0, warning: 1, high: 2, critical: 3 };
+  const severity = [...severities].sort((a, b) => (severityRank[b] ?? 0) - (severityRank[a] ?? 0))[0] ?? 'none';
+  return {
+    flagged: matches.length > 0,
+    action: matches.length > 0 ? 'hold_for_review' : 'publish_allowed',
+    source,
+    severity,
+    categories: [...categories].sort(),
+    matchCount: matches.length,
+    matches,
+  };
+}
