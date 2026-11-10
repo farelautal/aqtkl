@@ -32,3 +32,53 @@ export async function loadComplianceRules(rulesPath = join(ROOT, COMPLIANCE_RULE
   return validateComplianceRules(parsed);
 }
 
+export function validateComplianceRules(rules) {
+  if (!rules || typeof rules !== 'object' || Array.isArray(rules)) {
+    throw new ComplianceError('INVALID_COMPLIANCE_RULES', 'Compliance rules must be a JSON object');
+  }
+  if (rules.schemaVersion !== 1) {
+    throw new ComplianceError('UNSUPPORTED_COMPLIANCE_SCHEMA', 'Compliance rules require schemaVersion 1', {
+      details: { schemaVersion: rules.schemaVersion },
+    });
+  }
+  if (!Array.isArray(rules.rules) || rules.rules.length === 0) {
+    throw new ComplianceError('INVALID_COMPLIANCE_RULES', 'Compliance rules require a non-empty rules array');
+  }
+  const ids = new Set();
+  for (const rule of rules.rules) {
+    if (!rule || typeof rule.id !== 'string' || !rule.id || ids.has(rule.id)) {
+      throw new ComplianceError('INVALID_COMPLIANCE_RULES', 'Each compliance rule needs a unique string id');
+    }
+    if (!Array.isArray(rule.patterns) || rule.patterns.length === 0 || rule.patterns.some((p) => typeof p !== 'string' || !p)) {
+      throw new ComplianceError('INVALID_COMPLIANCE_RULES', `Rule ${rule.id} requires non-empty string patterns`);
+    }
+    ids.add(rule.id);
+  }
+  return {
+    defaultAction: 'hold_for_review',
+    snippetMaxLength: 140,
+    maxMatchesPerRule: 25,
+    ...rules,
+  };
+}
+
+function lineOf(text, index) {
+  let line = 1;
+  for (let i = 0; i < index && i < text.length; i += 1) if (text.charCodeAt(i) === 10) line += 1;
+  return line;
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function findLineSnippet(lines, lineNumber, match, maxLength) {
+  const text = lines[lineNumber - 1] ?? '';
+  const start = Math.max(0, match.index - 24);
+  const end = Math.min(text.length, match.index + match[0].length + 48);
+  let snippet = text.slice(start, end).trim();
+  if (snippet.length > maxLength) snippet = `${snippet.slice(0, maxLength - 1)}…`;
+  return snippet;
+}
+
+/** Flag lines in an article body that match configured high-risk rules. */
