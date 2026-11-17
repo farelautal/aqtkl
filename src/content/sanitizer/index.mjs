@@ -66,3 +66,74 @@ export function validateSanitizerRules(rules) {
   return merged;
 }
 
+function escapeHtml(text) {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** Split text into alternating plain segments and fenced-code / inline-code spans. */
+function splitCodeSegments(text) {
+  const segments = [];
+  const fence = /(^|\n)([ \t]*)(`{3,}|~{3,})([^\n]*)\n([\s\S]*?)(?:\n[ \t]*\3[ \t]*(?=\n|$)|$)/g;
+  let cursor = 0;
+  let match;
+  while ((match = fence.exec(text)) !== null) {
+    const start = match.index + match[1].length;
+    if (start > cursor) segments.push({ protected: false, text: text.slice(cursor, start) });
+    segments.push({ protected: true, text: text.slice(start, fence.lastIndex - (fence.lastIndex < text.length ? match[1].length : 0)) });
+    cursor = fence.lastIndex;
+  }
+  if (cursor < text.length) segments.push({ protected: false, text: text.slice(cursor) });
+
+  const result = [];
+  for (const segment of segments) {
+    if (segment.protected) {
+      result.push(segment);
+      continue;
+    }
+    const inline = /(`+)([^`\n]*?)\1/g;
+    let last = 0;
+    let inlineMatch;
+    while ((inlineMatch = inline.exec(segment.text)) !== null) {
+      if (inlineMatch.index > last) {
+        result.push({ protected: false, text: segment.text.slice(last, inlineMatch.index) });
+      }
+      result.push({ protected: true, text: inlineMatch[0] });
+      last = inline.lastIndex;
+    }
+    if (last < segment.text.length) result.push({ protected: false, text: segment.text.slice(last) });
+  }
+  return result;
+}
+
+function stripBlockHtml(text, blockTags, diagnostics, lineOffset) {
+  const tagList = blockTags.map(escapeRegExp).join('|');
+  const pattern = new RegExp(
+    `<\\s*(/?)\\s*(${tagList})(?=[\\s/>])([^>]*)>`, 'gi',
+  );
+  let depth = 0;
+  return text.replace(pattern, (full, closing, tagName, attrs) => {
+    const tag = tagName.toLowerCase();
+    const line = lineOffset + countLines(text.slice(0, pattern.lastIndex));
+    if (!closing) {
+      if (/\/>\s*$/.test(attrs) || tag === 'br') return '';
+      depth += 1;
+      diagnostics.push(makeDiagnostic({
+        code: 'UNSAFE_HTML_BLOCK',
+        message: `Removed unsafe <${tag}> block element`,
+        severity: 'warning',
+        line,
+        value: `<${tag}>`,
+        hint: 'Replace executable or embedded HTML with plain Markdown.',
+      }));
+      return '';
+    }
+    depth = Math.max(0, depth - 1);
+    return '';
+  });
+}
+
