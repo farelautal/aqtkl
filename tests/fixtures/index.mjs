@@ -16,3 +16,20 @@ export const FIXTURE_FILES = Object.freeze([
   '2026观察精选-重复标识-曼波专栏.md',
   '2026科普看点-校验样本-曼波专栏.md',
 ]);
+
+export const LEGACY_FIXTURE = '2026今日盘点-无头信息-曼波专栏.md';
+
+export const CONFIG_PATHS = Object.freeze({
+  schema: join(FIXTURES_DIR, '..', '..', 'config', 'content-schema.json'),
+  rules: join(FIXTURES_DIR, '..', '..', 'config', 'content-rules.json'),
+  sanitizer: join(FIXTURES_DIR, '..', '..', 'config', 'sanitizer-rules.json'),
+  buildOptions: join(FIXTURES_DIR, '..', '..', 'config', 'build-options.json'),
+});
+
+export function fixturePath(filename) {
+  return join(ARTICLES_DIR, filename);
+}
+
+export async function readFixture(filename) {
+  return readFile(fixturePath(filename), 'utf8');
+}
