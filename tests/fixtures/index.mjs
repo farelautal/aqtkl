@@ -33,3 +33,18 @@ export function fixturePath(filename) {
 export async function readFixture(filename) {
   return readFile(fixturePath(filename), 'utf8');
 }
+
+export async function readFixtureBuffer(filename) {
+  return readFile(fixturePath(filename));
+}
+
+export async function readAllFixtures() {
+  return Promise.all(FIXTURE_FILES.map(async (filename) => ({
+    filename,
+    path: fixturePath(filename),
+    text: await readFixture(filename),
+    buffer: await readFixtureBuffer(filename),
+  })));
+}
+
+/** Build a minimal valid frontmatter document, optionally overriding field lines. */
