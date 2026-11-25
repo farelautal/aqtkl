@@ -255,3 +255,55 @@ test('path-safety guards table: traversal, absolute paths, null bytes, reserved 
   assert.throws(() => validateSourceFilename('notes.txt', rules), (err) => err.code === 'INVALID_EXTENSION');
   assert.equal(validateSourceFilename('2026示例.md', rules), '2026示例.md');
 });
+
+test('validateArticleBatch detects duplicate slugs and source filenames across files', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'validator-fixture-'));
+  try {
+    const first = join(dir, 'first.md');
+    const second = join(dir, 'second.md');
+    const third = join(dir, 'third.md');
+    await writeFile(first, articleBuffer(), 'utf8');
+    await writeFile(second, articleBuffer(), 'utf8');
+    await writeFile(third, articleBuffer({ source_filename: '2026观察精选-重复标识-曼波专栏.md', slug: '2026观察精选-重复标识-曼波专栏' }), 'utf8');
+    await writeFile(join(dir, 'legacy.md'), await readFile(join(LEGACY_DIR, LEGACY_FIXTURE), 'utf8'));
+
+    const all = await validateArticleBatch([first, second, third, join(dir, 'legacy.md')], { rules, baseDir: dir });
+    assert.equal(all.ok, false);
+    assert.equal(all.results.length, 1);
+    assert.ok(all.issues.some((issue) => issue.code === 'DUPLICATE_SLUG'));
+    assert.ok(all.issues.some((issue) => issue.code === 'DUPLICATE_SOURCE_FILENAME'));
+    assert.ok(all.issues.some((issue) => issue.code === 'MISSING_FRONTMATTER'));
+    assert.ok(all.issues.every((issue) => issue.severity === 'error' || issue.severity === 'warning'));
+
+    const single = await validateArticleFile(first, { rules });
+    assert.equal(single.ok, true);
+    await assert.rejects(
+      () => validateArticleFile(join(dir, 'missing.md'), { rules }),
+      (err) => err instanceof ValidationError && err.code === 'IO_READ_FAILED',
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('error helpers format diagnostics and normalize unknown errors', () => {
+  const err = new ValidationError('INVALID_DATE', '日期不合法', {
+    diagnostics: [
+      { code: 'INVALID_DATE', severity: 'error', message: '日期不合法', path: 'a.md', field: 'publish_date', hint: '使用 YYYY-MM-DD' },
+      { code: 'EMPTY_FIELD', severity: 'error', message: '缺少字段', field: 'title' },
+    ],
+  });
+  assert.equal(isPipelineError(err), true);
+  assert.equal(isPipelineError({ code: 'X', diagnostics: [] }), true);
+  assert.equal(isPipelineError(new Error('plain')), false);
+  const rendered = formatDiagnostics(err);
+  assert.match(rendered, /INVALID_DATE: 日期不合法/);
+  assert.match(rendered, /INVALID_DATE \(a\.md :: publish_date\)/);
+  assert.match(rendered, /Hint: 使用 YYYY-MM-DD/);
+  assert.match(rendered, /EMPTY_FIELD \(title\)/);
+
+  const wrapped = toPipelineError(new Error('boom'), 'FALLBACK');
+  assert.equal(wrapped.code, 'FALLBACK');
+  assert.equal(wrapped.exitCode, 1);
+  assert.equal(toPipelineError(err), err);
+});
