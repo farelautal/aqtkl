@@ -143,3 +143,48 @@ test('parseArticle table: missing frontmatter, unclosed delimiter, invalid schem
   );
   assert.throws(() => splitFrontmatter(null), (err) => err.code === 'INVALID_INPUT');
 });
+
+test('normalizeSlug table: NFKC, whitespace, punctuation and empty rejection', () => {
+  const cases = [
+    ['  2026 观察精选--Sample_Name!  ', '2026-观察精选-sample-name'],
+    ['ＡＢＣ１２３', 'abc123'],
+    ['曼波：专栏', '曼波专栏'],
+    ['中文-标题', '中文-标题'],
+  ];
+  for (const [input, expected] of cases) assert.equal(normalizeSlug(input), expected);
+  for (const input of ['', '---', '!!!', 42]) {
+    assert.throws(() => normalizeSlug(input), (err) => err.code === 'INVALID_SLUG');
+  }
+});
+
+test('isValidCalendarDate and validateMetadata enforce strict calendar dates and schema bounds', () => {
+  const valid = ['2026-01-01', '2024-02-29', '2100-12-31'];
+  const invalid = ['2026-02-29', '2026-13-01', '2026-00-10', '2026-04-31', '2026-1-1', 'not-a-date', '', null];
+  for (const value of valid) assert.equal(isValidCalendarDate(value), true, value);
+  for (const value of invalid) assert.equal(isValidCalendarDate(value), false, String(value));
+
+  const base = {
+    title: '标题',
+    category: '栏目',
+    publish_date: '2026-06-15',
+    slug: '2026-test',
+    tags: ['甲'],
+    source_filename: '2026-test.md',
+  };
+  assert.equal(validateMetadata(base, schema).ok, true);
+
+  const bad = validateMetadata({
+    ...base,
+    publish_date: '2026-02-30',
+    title: '',
+    tags: ['甲', '甲'],
+    unknown: 'x',
+  }, schema);
+  assert.equal(bad.ok, false);
+  assert.deepEqual(bad.issues.map((issue) => issue.code), [
+    'UNKNOWN_FIELD',
+    'MISSING_FIELD',
+    'INVALID_DATE',
+    'DUPLICATE_ITEM',
+  ]);
+});
