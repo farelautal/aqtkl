@@ -48,3 +48,34 @@ export async function readAllFixtures() {
 }
 
 /** Build a minimal valid frontmatter document, optionally overriding field lines. */
+export function makeArticle({
+  title = '测试标题',
+  category = '发展规划',
+  publish_date = '2026-06-15',
+  slug = '2026发展规划-基础示例-曼波专栏',
+  tags = ['发展规划', '曼波专栏'],
+  source_filename = '2026发展规划-基础示例-曼波专栏.md',
+  body = '稳定示例正文。',
+  extraLines = [],
+} = {}) {
+  const tagLines = Array.isArray(tags)
+    ? (tags.length === 1 && tags[0].trim() === '[inline]'
+      ? ['tags: ["发展规划", "曼波专栏"]']
+      : ['tags:', ...tags.map((tag) => `  - "${tag}"`)])
+    : [`tags: ${tags}`];
+  const lines = [
+    '---',
+    `title: "${title}"`,
+    `category: "${category}"`,
+    `publish_date: "${publish_date}"`,
+    `slug: "${slug}"`,
+    ...tagLines,
+    `source_filename: "${source_filename}"`,
+    ...extraLines,
+    '---',
+    '',
+    body,
+    '',
+  ];
+  return lines.join('\n');
+}
