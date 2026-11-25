@@ -79,3 +79,7 @@ export function makeArticle({
   ];
   return lines.join('\n');
 }
+
+export function makeChecksum(seed = 'fixture-seed') {
+  return sha256(Buffer.from(seed, 'utf8'));
+}
