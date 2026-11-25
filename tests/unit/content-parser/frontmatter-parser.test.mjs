@@ -188,3 +188,48 @@ test('isValidCalendarDate and validateMetadata enforce strict calendar dates and
     'DUPLICATE_ITEM',
   ]);
 });
+
+test('validateSchemaDefinition and loadContentSchema reject malformed schemas', async () => {
+  assert.throws(() => validateSchemaDefinition(null), (err) => err instanceof ContentSchemaError && err.code === 'INVALID_SCHEMA');
+  assert.throws(() => validateSchemaDefinition({ ...schema, schemaVersion: 2 }), (err) => err.code === 'UNSUPPORTED_SCHEMA');
+  assert.throws(() => validateSchemaDefinition({ ...schema, frontmatterDelimiter: '' }), (err) => err.code === 'INVALID_SCHEMA');
+  assert.throws(
+    () => validateSchemaDefinition({ ...schema, fields: { ...schema.fields, title: { type: 'string', pattern: '[' } } }),
+    (err) => err.code === 'INVALID_SCHEMA',
+  );
+  assert.throws(
+    () => validateSchemaDefinition({ ...schema, fields: { tags: { type: 'array' } } }),
+    (err) => err.code === 'INVALID_SCHEMA',
+  );
+  await assert.rejects(() => loadContentSchema('does-not-exist.json'), (err) => err.code === 'SCHEMA_READ_FAILED');
+});
+
+test('deriveFrontmatterFromLegacy and serializeFrontmatter cover legacy naming and field guards', () => {
+  const derived = deriveFrontmatterFromLegacy(
+    '2026观察精选：示例标题-曼波专栏.md',
+    '【网:示例站点】观察标题【网:示例站点】',
+    '2026-07-20',
+  );
+  assert.deepEqual(derived, {
+    title: '观察标题',
+    category: '观察精选',
+    publish_date: '2026-07-20',
+    slug: '2026观察精选-示例标题-曼波专栏',
+    tags: ['观察精选', '2026', '曼波专栏'],
+    source_filename: '2026观察精选：示例标题-曼波专栏.md',
+  });
+  assert.equal(parseArticle(withFrontmatter('正文。\n', derived), { schema }).metadata.title, '观察标题');
+
+  assert.throws(
+    () => deriveFrontmatterFromLegacy('short.md', '', '2026-01-01'),
+    (err) => err.code === 'INVALID_FILENAME',
+  );
+  assert.throws(
+    () => deriveFrontmatterFromLegacy('abcd-栏目-标题-曼波专栏.md', '', '2026-01-01'),
+    (err) => err.code === 'INVALID_FILENAME',
+  );
+  const serialized = serializeFrontmatter(derived);
+  assert.ok(serialized.startsWith('---\ntitle: "观察标题"'));
+  const { title, ...incomplete } = derived;
+  assert.throws(() => serializeFrontmatter(incomplete), (err) => err.code === 'MISSING_FIELD');
+});
