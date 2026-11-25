@@ -133,3 +133,61 @@ test('validateArticleBytes table: valid fixtures, invalid dates, missing frontma
     (err) => err.code === 'BODY_TOO_LARGE',
   );
 });
+
+test('validateDate and isValidCalendarDate table: leap years, bounds, and malformed strings', () => {
+  assert.deepEqual(REQUIRED_FIELDS, ['title', 'category', 'publish_date', 'slug', 'tags', 'source_filename']);
+  for (const value of ['2024-02-29', '2000-01-01', '2100-12-31']) {
+    assert.equal(isValidCalendarDate(value), true);
+    assert.equal(validateDate(value, rules), value);
+  }
+  const invalid = [
+    ['2026-02-29', 'INVALID_DATE'],
+    ['2026-4-1', 'INVALID_FORMAT'],
+    ['1999-01-01', 'DATE_OUT_OF_RANGE'],
+    ['2101-01-01', 'DATE_OUT_OF_RANGE'],
+    ['', 'EMPTY_DATE'],
+    [null, 'EMPTY_DATE'],
+  ];
+  for (const [value, code] of invalid) {
+    assert.throws(() => validateDate(value, rules), (err) => err.code === code, `${value} -> ${code}`);
+  }
+  assert.throws(() => validateDate('2026-01-01', rules, { field: 'updated_date' }), () => true);
+  assert.equal(validateDate('2026-01-01', rules, { field: 'updated_date' }), '2026-01-01');
+});
+
+test('validateSlug detects duplicates via seenSlugs and enforces pattern and length', () => {
+  const seenSlugs = new Map();
+  assert.equal(validateSlug('2026发展规划-基础示例-曼波专栏', rules, { seenSlugs }), '2026发展规划-基础示例-曼波专栏');
+  assert.throws(
+    () => validateSlug('2026发展规划-基础示例-曼波专栏', rules, { seenSlugs }),
+    (err) => err instanceof DuplicateSlugError && err.code === 'DUPLICATE_SLUG',
+  );
+  assert.throws(() => validateSlug('', rules), (err) => err.code === 'EMPTY_SLUG');
+  assert.throws(() => validateSlug('A'.repeat(201), rules), (err) => err.code === 'SLUG_TOO_LONG');
+  assert.throws(() => validateSlug('bad_slug', rules), (err) => err.code === 'INVALID_SLUG');
+});
+
+test('validateMetadata aggregates multiple diagnostics with field/path context', () => {
+  const metadata = {
+    title: '',
+    category: '栏目',
+    publish_date: '2026-02-30',
+    slug: 'bad_slug',
+    tags: ['甲', '甲'],
+    source_filename: '../outside.md',
+    draft: 'yes',
+    order: -1,
+    extra: 'x',
+  };
+  const result = validateMetadata(metadata, rules, { path: 'content/articles/sample.md' });
+  assert.equal(result.ok, false);
+  const codes = result.issues.map((issue) => issue.code);
+  for (const expected of [
+    'UNKNOWN_FIELD', 'EMPTY_FIELD', 'INVALID_DATE', 'INVALID_SLUG',
+    'DUPLICATE_TAG', 'UNSAFE_PATH', 'INVALID_TYPE', 'INVALID_TYPE',
+  ]) {
+    assert.ok(codes.includes(expected), `missing ${expected} in ${codes.join(',')}`);
+  }
+  assert.ok(result.issues.every((issue) => issue.path === 'content/articles/sample.md' || issue.field));
+  assert.throws(() => validateMetadata(null, rules), (err) => err.code === 'INVALID_METADATA');
+});
