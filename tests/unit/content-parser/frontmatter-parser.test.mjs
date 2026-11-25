@@ -46,3 +46,37 @@ test('parseArticle parses all fixture articles and round-trips serialization', a
     assert.deepEqual(parseArticle(restored, { schema, sourceFilename: filename }), parsed);
   }
 });
+
+test('splitFrontmatter handles BOM, CRLF, and custom delimiters', () => {
+  const raw = `\uFEFF---\r\ntitle: "标题"\r\n---\r\n正文\r\n第二行\r\n`;
+  const parts = splitFrontmatter(raw);
+  assert.deepEqual(parts.yamlLines, ['title: "标题"']);
+  assert.equal(parts.body, '正文\r\n第二行\r\n');
+
+  const custom = splitFrontmatter('+++\ntitle: "标题"\n+++\n正文\n', '+++');
+  assert.deepEqual(custom.yamlLines, ['title: "标题"']);
+  assert.equal(custom.body, '正文\n');
+});
+
+test('parseScalarToken table: quoted, escaped, plain, and rejected scalars', () => {
+  const cases = [
+    ['"标题 \\"引号\\""', '标题 "引号"'],
+    ["'it''s ok'", "it's ok"],
+    ['  plain text  ', 'plain text'],
+    ['', ''],
+    ['"unterminated', 'INVALID_QUOTED_VALUE'],
+    ["'unterminated", 'INVALID_QUOTED_VALUE'],
+    ['42', 'INVALID_SCALAR'],
+    ['-3.5', 'INVALID_SCALAR'],
+    ['true', 'INVALID_SCALAR'],
+    ['NULL', 'INVALID_SCALAR'],
+    ['~', 'INVALID_SCALAR'],
+  ];
+  for (const [input, expected] of cases) {
+    if (typeof expected === 'string' && expected.startsWith('INVALID_')) {
+      assert.throws(() => parseScalarToken(input), (err) => err instanceof FrontmatterParseError && err.code === expected);
+    } else {
+      assert.equal(parseScalarToken(input), expected);
+    }
+  }
+});
