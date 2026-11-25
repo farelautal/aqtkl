@@ -191,3 +191,67 @@ test('validateMetadata aggregates multiple diagnostics with field/path context',
   assert.ok(result.issues.every((issue) => issue.path === 'content/articles/sample.md' || issue.field));
   assert.throws(() => validateMetadata(null, rules), (err) => err.code === 'INVALID_METADATA');
 });
+
+test('splitFrontmatterDocument and parseFrontmatter report precise boundary errors', () => {
+  const doc = splitFrontmatterDocument('---\ntitle: "标题"\n---\n正文\n', { path: 'a.md', rules });
+  assert.equal(doc.body, '正文\n');
+  assert.equal(doc.bodyStartLine, 4);
+  assert.deepEqual(parseFrontmatter(doc.yamlLines).title, '标题');
+  assert.throws(
+    () => splitFrontmatterDocument('---\ntitle: "a"\n', { path: 'a.md' }),
+    (err) => err.code === 'UNCLOSED_FRONTMATTER',
+  );
+  assert.throws(
+    () => splitFrontmatterDocument('---\ntitle: "a"\n---\n', { path: 'a.md', rules: { ...rules, frontmatter: { maxLines: 1 } } }),
+    (err) => err instanceof SizeLimitError && err.code === 'TOO_MANY_FRONTMATTER_LINES',
+  );
+  assert.throws(
+    () => splitFrontmatterDocument('---\ntitle: "a"\n---\n', { path: 'a.md', rules: { ...rules, frontmatter: { maxBytes: 4 } } }),
+    (err) => err.code === 'FRONTMATTER_TOO_LARGE',
+  );
+  assert.throws(
+    () => parseFrontmatter(['broken line'], { path: 'a.md' }),
+    (err) => err.code === 'INVALID_FRONTMATTER_LINE' && err.diagnostics[0].line === 2,
+  );
+  assert.throws(
+    () => parseFrontmatter(['title: "a"', 'title: "b"']),
+    (err) => err instanceof DuplicateSlugError && err.code === 'DUPLICATE_FIELD',
+  );
+});
+
+test('path-safety guards table: traversal, absolute paths, null bytes, reserved names, and valid paths', () => {
+  const unsafePaths = [
+    '',
+    '../escape.md',
+    'content/../secret.md',
+    'content//articles/a.md',
+    '/etc/passwd',
+    'C:\\Windows\\system32\\a.md',
+    'a\0b.md',
+    'CON.md',
+    'content/articles/NUL.md',
+    'a<b>.md',
+    'content/./a.md',
+  ];
+  for (const value of unsafePaths) {
+    assert.throws(() => assertSafeRelativePath(value, 'articlePath'), (err) => err instanceof PathSafetyError, value);
+  }
+  assert.equal(assertSafeRelativePath('content\\articles\\sample.md'), 'content/articles/sample.md');
+  assert.equal(assertSafeRelativePath('content/articles/2026示例.md'), 'content/articles/2026示例.md');
+
+  assert.equal(containsControlChars('a\tb'), true);
+  assert.equal(containsControlChars('普通标题'), false);
+  assert.equal(isWindowsReservedName('com1.md'), true);
+  assert.equal(isWindowsReservedName('sample.md'), false);
+
+  assert.throws(() => assertSafeFilename(''), (err) => err instanceof FilenameError && err.code === 'EMPTY_FILENAME');
+  assert.throws(() => assertSafeFilename('a'.repeat(256)), (err) => err.code === 'FILENAME_TOO_LONG');
+  assert.throws(() => assertSafeFilename('a\0.md'), (err) => err.code === 'UNSAFE_FILENAME');
+  assert.equal(assertSafeFilename('2026示例.md'), '2026示例.md');
+
+  assert.equal(validateArticlePath('content/articles/2026示例.md', rules), 'content/articles/2026示例.md');
+  assert.throws(() => validateArticlePath('content/articles/CON.md', rules), (err) => err.code === 'RESERVED_FILENAME');
+  assert.throws(() => validateArticlePath('../secret.md', rules), (err) => err.code === 'UNSAFE_PATH');
+  assert.throws(() => validateSourceFilename('notes.txt', rules), (err) => err.code === 'INVALID_EXTENSION');
+  assert.equal(validateSourceFilename('2026示例.md', rules), '2026示例.md');
+});
