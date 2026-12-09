@@ -8,6 +8,16 @@
     "verify": "node scripts/verify-layout.mjs",
     "rollback": "node scripts/rollback.mjs",
     "rollback:dry-run": "node scripts/rollback.mjs --dry-run",
+    "validate": "node scripts/validate-content.mjs",
+    "validate:check": "node scripts/validate-content.mjs --check",
+    "frontmatter": "node scripts/add-frontmatter/index.mjs",
+    "frontmatter:dry-run": "node scripts/add-frontmatter/index.mjs --dry-run",
+    "frontmatter:check": "node scripts/add-frontmatter/index.mjs --check",
+    "audit": "node scripts/audit-content.mjs",
+    "audit:dry-run": "node scripts/audit-content.mjs --dry-run",
+    "build-index": "node scripts/build-index/index.mjs",
+    "build-index:full": "node scripts/build-index/index.mjs --full --force",
+    "build-index:verify": "node scripts/build-index/index.mjs --verify",
     "test": "node --test test/*.test.mjs"
   },
   "engines": {
