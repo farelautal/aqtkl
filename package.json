@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Structured archive of legacy markdown articles with a verifiable migration manifest.",
+  "description": "Structured archive of legacy markdown articles with a verifiable migration manifest, validation, sanitization, compliance review, and deterministic catalog build.",
   "scripts": {
     "verify": "node scripts/verify-layout.mjs",
     "rollback": "node scripts/rollback.mjs",
