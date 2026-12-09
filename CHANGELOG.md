@@ -71,3 +71,37 @@ All notable changes to this repository are documented here. Dates follow the Asi
 
 ### Changed
 - Moved all 10 root `2026*曼波专栏.md` articles into `content/articles/` using stable slugs, preserving file contents byte-for-byte.
+
+---
+
+## Migration Notes & Breaking Changes
+
+### From the original flat Markdown layout (v0.1.0 baseline)
+
+| Area | Before | After | Impact |
+| --- | --- | --- | --- |
+| Article location | `./<original-name>.md` at repository root | `content/articles/<slug>.md` | **Breaking**: external links, scripts, and bookmarks to root `.md` paths must be updated |
+| Filename punctuation | Full-width colon `：` (`2026专家指南：...md`) | Hyphen `-` (`2026专家指南-...md`) | **Breaking**: use `config/migration-manifest.json` `originalPath` → `destinationPath` mapping |
+| Integrity | None | SHA-256 + bytes + lineCount in manifest | **Breaking** for in-place edits: `npm run verify` fails until manifest checksums are refreshed |
+| Metadata | None (plain Markdown) | YAML frontmatter schema (`config/content-schema.json`) | **Breaking** for `--check` / catalog build: run `npm run frontmatter` once to adopt |
+| Compliance | None | `data/review-queue.json` with `hold_for_review` | **Non-breaking** warning gate; all 10 legacy articles are flagged for review |
+| Tooling | `verify`, `rollback` | `validate`, `frontmatter`, `audit`, `build-index`, `verify`, `rollback` | Additive; original `verify`/`rollback` commands remain compatible |
+
+### Upgrade Steps
+
+1. **Verify the baseline**: `npm test && npm run verify`. All 10 articles must match `config/migration-manifest.json` byte-for-byte.
+2. **Validate boundaries**: `npm run validate` (and `npm run validate -- --json` for CI diagnostics).
+3. **Audit content**: `npm run audit:dry-run` to preview, then `npm run audit` to generate `data/link-report.json` and `data/review-queue.json`.
+4. **Adopt frontmatter (once)**: `npm run frontmatter:dry-run` → `npm run frontmatter` → `npm run frontmatter:check` → `npm run verify`. This rewrites article headers and updates manifest checksums; back up the corpus first if you need to keep the byte-identical baseline.
+5. **Build deterministic catalogs**: `npm run build-index` (incremental), `npm run build-index:verify`, or `npm run build-index:full` to force regeneration.
+6. **Update downstream consumers**: replace hard-coded root filenames with manifest slugs (`content/articles/<slug>.md`), and consume `data/catalog.json` / `data/build-index.json` instead of scanning directories.
+7. **Honor the compliance gate**: review `data/review-queue.json` before any publication; `pending_review` / `hold_for_review` items must not be published automatically.
+
+### Downgrading / Rolling Back to the Flat Layout
+
+```bash
+npm run rollback:dry-run
+npm run rollback
+```
+
+Rollback copies articles back to their original root filenames after verifying SHA-256. Conflicting root files trigger `DESTINATION_EXISTS` unless `--force` is passed explicitly. To return to the structured layout, move the restored root files back to their `destinationPath` entries and run `npm run verify`. See `docs/migration-guide.md` for the full procedure.
