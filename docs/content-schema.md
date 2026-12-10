@@ -15,3 +15,15 @@ Articles under `content/articles/` are described by YAML frontmatter delimited b
 
 `additionalFields: "reject"` — any unknown field produces `UNKNOWN_FIELD`.
 
+## Example
+
+```markdown
+---
+title: "示例文章标题"
+category: "专栏"
+publish_date: "2026-10-20"
+slug: "2026 Beispiel-示例"
+tags: [示例, 归档]
+source_filename: "2026示例：归档-曼波专栏.md"
+---
+
