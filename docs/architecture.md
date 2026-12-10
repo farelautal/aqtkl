@@ -59,3 +59,18 @@ This repository is a zero-dependency Node.js ESM project (>=20, developed on 22)
 
 `add-frontmatter/index.mjs` → `loadContentSchema` → for each article, parse existing frontmatter or derive it from legacy filename + first-line title + `MM-DD(yyyy-mm-dd) HH:MM` date line → `validateMetadata` → `--dry-run`/`--check` report without writing; otherwise write frontmatter and refresh `sha256`/`bytes`/`lineCount` in `config/migration-manifest.json`.
 
+### 4. Content Audit & Compliance Review
+
+`audit-content.mjs` → `auditContent` → load sanitizer and compliance rules + manifest → for each article: `sanitizeMarkdown` (in memory only) → `extractHeadings` → `checkLinks` (known slugs/files/headings) → `buildReviewQueue` → write `data/link-report.json` and `data/review-queue.json` (unless `--dry-run`/`--no-write`). `ok` is true when there are zero broken internal links and zero unsafe links; compliance review items are warnings, not build failures.
+
+### 5. Deterministic Catalog & Incremental Build
+
+`build-index/index.mjs` → `parseBuildArgs` → `buildCatalog` → `loadBuildOptions` (strict `build-options.json`) → `extractMetadata` → `normalize` titles/tags (NFKC, whitespace/control cleanup, dedupe, sort) → deterministic ordering (`sortBy: slug`, `asc`) → compute `catalogChecksum` (sha256) → compare with `build-state.json` checksums → reprocess only added/changed/removed entries unless `--full`, `--force`, or `--dry-run` → write `data/catalog.json`, `data/build-index.json`, `data/build-state.json`. `--verify` checks artifact presence and checksums.
+
+## Design Principles
+
+- **Declarative rules**: thresholds, patterns, and allowlists live in `config/*.json` with `schemaVersion: 1`; changing policy does not require code edits.
+- **Fail closed on paths**: `src/utils/path-safety` rejects absolute paths, `..` segments, reserved Windows device names, control chars, and non-`.md` extensions before any filesystem write.
+- **Diagnostics over stack traces**: every error carries a stable code and actionable hint; CLIs exit with `EXIT_CODES` (`0` OK, `1` validation, `2` config, `3` IO).
+- **Non-destructive inspection**: `audit-content` and `add-frontmatter --dry-run` never rewrite articles; rollback only copies.
+- **Determinism**: SHA-256 checksums, sorted keys/collections, NFKC normalization, and fixed ordering make outputs reproducible across platforms.
