@@ -27,3 +27,20 @@ tags: [示例, 归档]
 source_filename: "2026示例：归档-曼波专栏.md"
 ---
 
+# 正文标题
+
+文章正文...
+```
+
+> Note: the slug above is illustrative only; actual slugs must match `slugPattern` (ASCII letters/digits, Chinese characters, and single hyphens only, lowercase).
+
+## Syntax Rules
+
+- The first non-BOM line must be exactly `---`; the closing delimiter is the next `---` line.
+- `key: value` pairs; leading/trailing whitespace is trimmed.
+- Quoted values use `"..."` (JSON-style escapes) or `'...'` (`''` for a literal apostrophe).
+- Unquoted numeric scalars are rejected (`INVALID_SCALAR`) so all metadata stays string-typed.
+- Tags may be written as `[tag1, tag2, tag3]` or one `- tag` bullet per line; duplicates are rejected (`DUPLICATE_ITEM`).
+- Duplicate keys are rejected (`DUPLICATE_FIELD`).
+- Fenced code blocks and inline code spans in the body are preserved verbatim by the sanitizer.
+
