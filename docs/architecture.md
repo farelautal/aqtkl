@@ -43,3 +43,11 @@ This repository is a zero-dependency Node.js ESM project (>=20, developed on 22)
 | `data/` | Generated artifacts: `link-report.json`, `review-queue.json`, and (when built) `catalog.json`, `build-index.json`, `build-state.json` |
 | `test/`, `tests/fixtures/` | Core unit tests and sample articles for validation scenarios |
 
+## Data Flows
+
+### 1. Verify & Rollback (baseline integrity)
+
+`verify-layout.mjs` → `verifyLayout(ROOT)` → load `layout.json` + `migration-manifest.json` → assert safe relative paths, slug pattern/uniqueness, entry count → for each entry compute SHA-256, bytes, line count and compare → assert no unregistered `.md` files and root docs exist.
+
+`rollback.mjs` → `rollback(ROOT, { dryRun, force })` → verify manifest checksums → refuse if root destination exists unless `--force` → copy `content/articles/<slug>.md` back to `originalPath`. Non-destructive: never deletes articles or edits config.
+
