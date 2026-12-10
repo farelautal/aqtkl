@@ -51,3 +51,11 @@ This repository is a zero-dependency Node.js ESM project (>=20, developed on 22)
 
 `rollback.mjs` → `rollback(ROOT, { dryRun, force })` → verify manifest checksums → refuse if root destination exists unless `--force` → copy `content/articles/<slug>.md` back to `originalPath`. Non-destructive: never deletes articles or edits config.
 
+### 2. Content Validation
+
+`validate-content.mjs` → `loadContentRules` + `loadConfig` + `loadManifest` → `validateArticleBatch` on manifest entries → decode bytes strictly as UTF-8, check control characters and body/frontmatter limits, parse optional frontmatter (required with `--check`), validate metadata and uniqueness. `--json` emits structured diagnostics.
+
+### 3. Frontmatter Migration
+
+`add-frontmatter/index.mjs` → `loadContentSchema` → for each article, parse existing frontmatter or derive it from legacy filename + first-line title + `MM-DD(yyyy-mm-dd) HH:MM` date line → `validateMetadata` → `--dry-run`/`--check` report without writing; otherwise write frontmatter and refresh `sha256`/`bytes`/`lineCount` in `config/migration-manifest.json`.
+
