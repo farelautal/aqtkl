@@ -44,3 +44,18 @@ source_filename: "2026示例：归档-曼波专栏.md"
 - Duplicate keys are rejected (`DUPLICATE_FIELD`).
 - Fenced code blocks and inline code spans in the body are preserved verbatim by the sanitizer.
 
+## Relating Frontmatter to File Paths
+
+- File path must be `content/articles/<slug>.md`, where `<slug>` matches the `slug` field and `config/layout.json`'s `slugPattern`.
+- `source_filename` records the original flat-layout filename (used for traceability and rollback) without any directory separators.
+- `scripts/add-frontmatter/index.mjs` derives `slug`, `title`, `category`, `publish_date`, `tags`, and `source_filename` from legacy filenames and the `MM-DD(yyyy-mm-dd) HH:MM` date line in the body, then updates `config/migration-manifest.json` checksums when writing.
+
+## Validation Layers
+
+| Layer | Config | Enforces |
+| --- | --- | --- |
+| Core article rules | `config/content-rules.json` | UTF-8, null bytes, control-char ratio, body size (2,000,000 bytes / 1,000,000 chars / 20,000 lines / 10,000 chars per line), frontmatter size (16,384 bytes / 200 lines), dates, slug, filename safety |
+| Frontmatter schema | `config/content-schema.json` | Required/optional fields, types, lengths, patterns, tag uniqueness, no unknown fields |
+| Layout manifest | `config/layout.json`, `config/migration-manifest.json` | Path/slug consistency and SHA-256 / byte / line integrity |
+| Build options | `config/build-options.json` | NFKC normalization, whitespace/control-char stripping, tag deduplication and sorting, deterministic catalog ordering |
+
