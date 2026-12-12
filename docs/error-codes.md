@@ -33,3 +33,42 @@ Diagnostic rendering is handled by `formatDiagnostics(err)` and `toPipelineError
 | `DESTINATION_EXISTS` | Rollback target already exists at repo root | Remove/backup the root file, or pass `--force` explicitly |
 | `IO_READ_FAILED` / `IO_STAT_FAILED` | File unreadable or stat failed | Check permissions and path existence |
 
+## Core Validation (`src/core/validator`, `scripts/validate-content.mjs`)
+
+| Code | Cause | Remediation |
+| --- | --- | --- |
+| `RULES_READ_FAILED` / `INVALID_RULES` | `config/content-rules.json` missing or malformed | Fix the rules file |
+| `UNSUPPORTED_RULES_SCHEMA` | Rules `schemaVersion` is not `1` | Use schema version 1 |
+| `INVALID_INPUT_TYPE` | Non-Buffer/Uint8Array input passed to `decodeUtf8` | Pass raw bytes |
+| `UNSUPPORTED_ENCODING` | Encoding other than UTF-8 (or BOM with strict UTF-8) | Convert to UTF-8 |
+| `INVALID_UTF8` | Invalid UTF-8 byte sequence | Re-encode without lossy bytes |
+| `NULL_BYTE` | Null byte in article body | Remove binary/corrupt bytes |
+| `CONTROL_CHARACTERS` | Control character ratio exceeds `maxControlCharRatio` (0.01) | Strip control characters |
+| `EMPTY_BODY` / `BODY_TOO_LARGE` / `BODY_TOO_LONG` | Body bytes/chars outside configured limits | Add content or split/trim article |
+| `TOO_MANY_LINES` / `LINE_TOO_LONG` | Exceeds `maxLines` (20000) or `maxLineLength` (10000) | Wrap or split lines |
+| `FRONTMATTER_TOO_LARGE` / `TOO_MANY_FRONTMATTER_LINES` | Frontmatter exceeds 16384 bytes or 200 lines | Shorten frontmatter |
+| `INVALID_DATE` / `DATE_TOO_EARLY` / `DATE_TOO_LATE` / `INVALID_DATE_FORMAT` | Invalid calendar date or outside `2000-01-01`..`2100-12-31` | Use a valid `YYYY-MM-DD` date |
+| `INVALID_SLUG` / `EMPTY_SLUG` / `SLUG_TOO_LONG` / `DUPLICATE_SLUG` | Slug format, length (>200), or uniqueness failure | Use a unique lowercase slug matching `slugPattern` |
+| `UNSAFE_FILENAME` / `UNSAFE_FILENAME_CHARACTER` / `EMPTY_FILENAME` / `FILENAME_TOO_LONG` / `UNSUPPORTED_EXTENSION` / `RESERVED_FILENAME` | Filename path separator, control char, length (>255), wrong extension, or Windows reserved name | Rename to a safe `.md` filename |
+| `PATH_IN_FILENAME` / `PATH_ESCAPES_ROOT` / `INVALID_PATH` | Path segment misuse or traversal | Use relative paths inside the archive |
+| `DUPLICATE_FIELD` / `DUPLICATE_SOURCE_FILENAME` | Duplicate YAML key or repeated `source_filename` | Deduplicate |
+| `EMPTY_TITLE` / `EMPTY_TAG` / `DUPLICATE_TAG` / `INVALID_TAGS` | Empty title/tags or duplicate tag | Provide valid non-empty metadata |
+
+## Frontmatter Schema & Parser (`src/content/schema`, `src/content/parser`, `add-frontmatter`)
+
+| Code | Cause | Remediation |
+| --- | --- | --- |
+| `SCHEMA_READ_FAILED` / `INVALID_SCHEMA_JSON` / `INVALID_SCHEMA` | `config/content-schema.json` unreadable or invalid | Fix schema file |
+| `UNSUPPORTED_SCHEMA` | Schema `schemaVersion` is not `1` | Upgrade to schema version 1 |
+| `INVALID_METADATA` | Parsed frontmatter is not a mapping object | Fix YAML mapping |
+| `MISSING_FIELD` / `UNKNOWN_FIELD` | Required field absent (`title`, `category`, `publish_date`, `slug`, `tags`, `source_filename`) or extra field present (`additionalFields: reject`) | Add required fields; remove unknown keys |
+| `INVALID_TYPE` / `TOO_SHORT` / `TOO_LONG` | Field type or length bound violation | Match `config/content-schema.json` bounds |
+| `PATTERN_MISMATCH` / `INVALID_DATE` | Value fails regex or calendar-date validation | Correct format |
+| `TOO_FEW_ITEMS` / `TOO_MANY_ITEMS` / `DUPLICATE_ITEM` | `tags` must have 1..20 unique strings | Fix tag list |
+| `MISSING_FRONTMATTER` / `UNCLOSED_FRONTMATTER` | Missing opening or closing `---` delimiter | Wrap frontmatter in `---` lines |
+| `INVALID_FRONTMATTER_LINE` / `INVALID_SCALAR` / `INVALID_QUOTED_VALUE` | Malformed YAML-like key/value line or unterminated quote | Quote strings properly |
+| `UNCLOSED_TAG_LIST` / `INVALID_TAG_LINE` | Malformed `[...]` tag list | Use `[tag1, tag2]` syntax |
+| `FILENAME_MISMATCH` / `INVALID_FILENAME` / `INVALID_SLUG` | Derived metadata disagrees with file path | Update `slug` / `source_filename` |
+| `MISSING_PUBLISH_DATE` | `add-frontmatter` cannot derive a date from legacy body | Add a `MM-DD(yyyy-mm-dd) HH:MM` line or manual frontmatter |
+| `IO_READ_FAILED` / `SCHEMA_NOT_LOADED` | Article/schema read error | Check path and load schema first |
+
