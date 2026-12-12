@@ -72,3 +72,17 @@ Diagnostic rendering is handled by `formatDiagnostics(err)` and `toPipelineError
 | `MISSING_PUBLISH_DATE` | `add-frontmatter` cannot derive a date from legacy body | Add a `MM-DD(yyyy-mm-dd) HH:MM` line or manual frontmatter |
 | `IO_READ_FAILED` / `SCHEMA_NOT_LOADED` | Article/schema read error | Check path and load schema first |
 
+## Sanitizer, Link Checker & Compliance (`scripts/audit-content.mjs`)
+
+| Code | Cause | Remediation |
+| --- | --- | --- |
+| `SANITIZER_RULES_READ_FAILED` / `INVALID_SANITIZER_RULES` / `UNSUPPORTED_SANITIZER_SCHEMA` | `config/sanitizer-rules.json` invalid | Fix rules file (`schemaVersion: 1`) |
+| `INPUT_TOO_LARGE` | Input exceeds `maxChars` (1000000) | Split the article |
+| `UNSAFE_HTML_BLOCK` / `UNSAFE_HTML_INLINE` / `UNSAFE_HTML_ATTRIBUTE` | Disallowed HTML tag or attribute (e.g. `onerror=`) | Remove unsafe HTML; see `blockTags` / `inlineAllowlist` |
+| `UNSAFE_LINK_SCHEME` | Blocked scheme (`javascript:`, `vbscript:`, `data:`, `file:`, `blob:`) | Use `http`, `https`, `mailto`, or `tel` |
+| `BROKEN_INTERNAL_LINK` / `BROKEN_ANCHOR` / `EMPTY_LINK` / `MALFORMED_LINK` | Internal link to unknown slug, file, or heading anchor | Fix link target or add the destination |
+| `DUPLICATE_HEADING` | Repeated heading text (auto-anchored with numeric suffix) | Make headings unique or accept generated anchor |
+| `COMPLIANCE_RULES_READ_FAILED` / `INVALID_COMPLIANCE_RULES` / `UNSUPPORTED_COMPLIANCE_SCHEMA` | `config/compliance-rules.json` invalid | Fix rules file; ensure unique rule ids and non-empty patterns |
+| `COMPLIANCE_REVIEW_REQUIRED` | Warning diagnostic: article matched regulated-topic / CTA rules | Inspect `data/review-queue.json`; keep `pending_review` until approved |
+| `ARTICLE_READ_FAILED` / `REPORT_WRITE_FAILED` | Cannot read article or write `data/*.json` | Check permissions and disk space |
+
