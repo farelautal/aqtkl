@@ -86,3 +86,27 @@ Diagnostic rendering is handled by `formatDiagnostics(err)` and `toPipelineError
 | `COMPLIANCE_REVIEW_REQUIRED` | Warning diagnostic: article matched regulated-topic / CTA rules | Inspect `data/review-queue.json`; keep `pending_review` until approved |
 | `ARTICLE_READ_FAILED` / `REPORT_WRITE_FAILED` | Cannot read article or write `data/*.json` | Check permissions and disk space |
 
+## Catalog & Incremental Build (`scripts/build-index/index.mjs`)
+
+| Code | Cause | Remediation |
+| --- | --- | --- |
+| `BUILD_OPTIONS_READ_FAILED` / `INVALID_BUILD_OPTIONS` / `UNSUPPORTED_BUILD_OPTIONS` | `config/build-options.json` unreadable or invalid | Fix options (`schemaVersion: 1`) |
+| `UNSUPPORTED_CHECKSUM` | `checksumAlgorithm` other than `sha256` | Set `checksumAlgorithm: "sha256"` |
+| `INVALID_SORT_FIELD` / `INVALID_SORT_DIRECTION` | Unsupported `sortBy` or `sortDirection` | Use allowed sort fields with `asc`/`desc` |
+| `INVALID_NORMALIZATION` | Invalid Unicode normalization form | Use `NFKC`, `NFC`, `NFD`, or `NFKD` |
+| `CATALOG_TOO_LARGE` | Generated catalog exceeds `index.maxCatalogBytes` (20 MB) | Increase limit or reduce indexed content |
+| `INVALID_LEGACY_FILENAME` / `MISSING_METADATA` / `MISSING_PUBLISH_DATE` / `SLUG_MISMATCH` | Extracted metadata invalid or inconsistent with slug | Fix frontmatter or filename |
+| `EMPTY_TITLE` / `TITLE_TOO_LONG` / `EMPTY_TAG` / `TAG_TOO_LONG` / `INVALID_TAGS` / `TOO_MANY_TAGS` | Normalized title/tag boundary violation | Shorten or fix title/tags |
+| `DUPLICATE_PATH` / `DUPLICATE_SLUG` / `DUPLICATE_SOURCE` | Duplicate entries in catalog build | Deduplicate slugs and source filenames |
+| `CHECKSUM_MISMATCH` / `INVALID_CHECKSUM` / `INVALID_SIZE` / `INVALID_TEXT` | Catalog/artifact checksum or size invalid | Rebuild with `--full --force` |
+| `INVALID_STATE` / `INVALID_STATE_CHECKSUM` / `INVALID_STATE_FILE` / `INVALID_STATE_FILES` / `INVALID_STATE_JSON` / `INVALID_STATE_SIZE` / `UNSUPPORTED_STATE_SCHEMA` / `STATE_DRIFT` / `ARTICLE_DRIFT` | Incremental build state corrupt or article changed outside recorded checksum | Run `node scripts/build-index/index.mjs --full --force` |
+| `MISSING_ARTIFACT` / `CATALOG_CHECKSUM_MISMATCH` | `--verify` found a missing or altered generated artifact | Regenerate the catalog and index |
+| `NON_ROOT_ORIGIN` | Path origin is outside the repository root | Use a path inside `--root` |
+
+## Troubleshooting Checklist
+
+1. **Run with `--json`** (where supported) to inspect machine-readable diagnostics with `field`, `line`, `expected`, `actual`, and `hint`.
+2. **`CHECKSUM_MISMATCH` after editing an article**: intentionally edited articles must have `sha256`, `bytes`, and `lineCount` updated in `config/migration-manifest.json`; otherwise restore the original bytes with `npm run rollback:dry-run` / `npm run rollback`.
+3. **`STATE_DRIFT` or `ARTICLE_DRIFT` in catalog builds**: rerun `node scripts/build-index/index.mjs --full --force` to regenerate state from current article checksums.
+4. **`DESTINATION_EXISTS` during rollback**: back up or remove the conflicting root file before rollback, or use `--force` deliberately.
+5. **Compliance queue is non-empty**: this is expected for the archived legacy corpus; it is a review gate, not a build failure. See the compliance-review workflow in `README.md`.
