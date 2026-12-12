@@ -19,3 +19,22 @@ Problems with the flat layout:
 - No deterministic rollback path.
 - No frontmatter, so no metadata validation, catalog generation, or compliance routing was possible.
 
+## 2. Target Layout (v0.2.0+)
+
+```text
+.
+├── config/
+│   ├── layout.json                 # articlesDir, slugPattern, root docs
+│   ├── migration-manifest.json     # original -> destination + SHA-256 baseline
+│   ├── content-rules.json          # encoding / size / slug / filename guards
+│   ├── content-schema.json         # required YAML frontmatter schema
+│   ├── compliance-rules.json       # regulated-topic / CTA patterns
+│   ├── sanitizer-rules.json        # HTML/Markdown sanitization allowlists
+│   └── build-options.json          # deterministic catalog options
+├── content/articles/<slug>.md      # 10 articles with stable slugs
+├── scripts/                        # CLI entry points
+├── src/                            # core, content, indexer, pipeline, utils
+├── data/                           # generated reports and build state
+└── test/, tests/                   # unit tests and fixtures
+```
+
