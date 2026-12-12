@@ -38,3 +38,26 @@ Problems with the flat layout:
 └── test/, tests/                   # unit tests and fixtures
 ```
 
+## 3. Slug Derivation Rules
+
+Each original filename (without `.md`) is converted to a stable slug:
+
+1. Replace the full-width Chinese colon `：` with `-`.
+2. Remove other punctuation and whitespace.
+3. Keep ASCII letters, digits, Chinese characters (`\u4e00-\u9fff`), and hyphens; lowercase ASCII letters.
+4. Validate against `slugPattern` in `config/layout.json` and `config/content-rules.json`, and ensure uniqueness in the manifest.
+
+Example:
+
+```text
+2026专家指南：娱乐中心-大厅welcome-曼波专栏.md
+  -> 2026专家指南-娱乐中心-大厅welcome-曼波专栏
+  -> content/articles/2026专家指南-娱乐中心-大厅welcome-曼波专栏.md
+```
+
+**Breaking change:** article paths are no longer at the repository root. Any external link, script, or bookmark pointing to `./2026*.md` must be updated to `content/articles/<slug>.md`.
+
+## 4. Integrity Manifest
+
+`config/migration-manifest.json` records `originalPath`, `destinationPath`, `slug`, `sha256`, `bytes`, `lineCount`, and `status` for every migrated article. `npm run verify` checks that each destination file still matches the recorded SHA-256, byte count, and line count, and that no unregistered `.md` files exist under `content/articles/`.
+
