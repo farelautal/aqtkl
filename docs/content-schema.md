@@ -59,3 +59,13 @@ source_filename: "2026示例：归档-曼波专栏.md"
 | Layout manifest | `config/layout.json`, `config/migration-manifest.json` | Path/slug consistency and SHA-256 / byte / line integrity |
 | Build options | `config/build-options.json` | NFKC normalization, whitespace/control-char stripping, tag deduplication and sorting, deterministic catalog ordering |
 
+## Commands
+
+```bash
+node scripts/add-frontmatter/index.mjs --dry-run   # preview derived metadata
+node scripts/add-frontmatter/index.mjs             # write frontmatter + refresh manifest checksums
+node scripts/add-frontmatter/index.mjs --check     # validate existing frontmatter without writing
+node scripts/validate-content.mjs --check --json   # strict core validation with frontmatter required
+```
+
+See `docs/error-codes.md` for all validation codes and `docs/migration-guide.md` for the frontmatter adoption procedure.
