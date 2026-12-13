@@ -25,12 +25,40 @@
 │   └── articles/                   # 10 篇稳定 slug 的文章
 ├── scripts/                        # CLI 入口与 layout-core 共享库
 │   ├── layout-core.mjs             # 布局校验与回滚核心逻辑
-│   ├── verify-layout.mjs           # 校验 CLI
-│   └── rollback.mjs                # 回滚 CLI
-├── test/
-│   └── layout-core.test.mjs        # 核心逻辑单元测试
-└── content/
-    └── articles/                   # 10 篇稳定 slug 的文章
+│   ├── verify-layout.mjs           # 布局校验 CLI
+│   ├── rollback.mjs                # 回滚 CLI
+│   ├── validate-content.mjs        # 内容边界校验 CLI
+│   ├── audit-content.mjs           # 清洗/链接/合规审计 CLI
+│   ├── add-frontmatter/index.mjs   # frontmatter 迁移与校验 CLI
+│   └── build-index/index.mjs       # 目录索引构建与校验 CLI
+├── src/
+│   ├── core/errors/                # 统一错误模型、诊断与退出码
+│   ├── core/validator/             # 文章逐层边界校验
+│   ├── utils/path-safety/          # 路径与文件名安全守卫
+│   ├── content/                    # schema、parser、sanitizer、link-checker、compliance-flags、audit
+│   ├── indexer/                    # options、normalize、catalog、build-state、errors
+│   └── pipeline/build-catalog/     # 元数据提取、目录构建、CLI
+├── data/                           # 生成的审计报告与构建产物
+│   ├── link-report.json            # 链接完整性报告
+│   └── review-queue.json           # 合规审查队列
+├── docs/
+│   ├── architecture.md             # 架构与数据流
+│   ├── content-schema.md           # frontmatter 与校验层级
+│   ├── error-codes.md              # 错误码与退出码参考
+│   └── migration-guide.md          # 从扁平布局迁移与升级指南
+├── test/ & tests/fixtures/         # 单元测试与样例文章
+```
+
+## 安装与运行环境
+
+- **Node.js >= 20**（开发验证使用 Node.js 22 原生 ESM），无需安装任何第三方依赖。
+- 克隆仓库后直接可用，无需 `npm install`；如需以包方式引用，可在本地执行 `npm link`。
+
+```bash
+git clone <repository-url> manbo-column-archive
+cd manbo-column-archive
+npm test
+npm run verify
 ```
 
 ## 稳定 Slug 规则
