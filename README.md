@@ -61,6 +61,53 @@ npm test
 npm run verify
 ```
 
+## 快速开始与命令参考
+
+所有命令在仓库根目录执行；`npm run` 脚本封装了 CLI，也可以直接调用 `node <script> [options]`。
+
+| 命令 | 说明 |
+| --- | --- |
+| `npm test` | 运行 `test/*.test.mjs` 单元测试 |
+| `npm run verify` | 校验目录布局、清单一致性与正文 SHA-256/字节数/行数 |
+| `npm run validate` | 校验编码、体积、路径、slug、文件名边界（遗留无 frontmatter 文章默认放行） |
+| `npm run validate:check` | 同 `validate`，但强制要求合法 frontmatter |
+| `npm run frontmatter:dry-run` | 预览从遗留文件名与正文推导的 frontmatter，不写文件 |
+| `npm run frontmatter` | 写入 frontmatter 并同步刷新 `config/migration-manifest.json` 的校验和 |
+| `npm run frontmatter:check` | 校验现有 frontmatter（不写文件） |
+| `npm run audit` | 清洗、链接检查与合规扫描，生成 `data/link-report.json`、`data/review-queue.json` |
+| `npm run audit:dry-run` | 执行审计但不写报告 |
+| `npm run build-index` | 增量构建 `data/catalog.json`、`data/build-index.json`、`data/build-state.json` |
+| `npm run build-index:full` | 完整重建并强制刷新增量状态（`--full --force`） |
+| `npm run build-index:verify` | 校验已生成目录产物与校验和 |
+| `npm run rollback:dry-run` | 预览回滚，不写文件 |
+| `npm run rollback` | 按清单把文章还原到仓库根目录 |
+
+### 常用 CLI 选项
+
+```bash
+node scripts/validate-content.mjs [--check] [--json] [--root <dir>] [--rules <file>] [--encoding <name>]
+node scripts/add-frontmatter/index.mjs [--dry-run] [--check]
+node scripts/audit-content.mjs [--dry-run] [--no-write] [--json]
+node scripts/build-index/index.mjs [--full] [--force] [--dry-run] [--verify] [--json] [--root <dir>] [--generated-on <YYYY-MM-DD>]
+node scripts/rollback.mjs [--dry-run] [--force]
+```
+
+- `--json`：输出结构化诊断，适合 CI 消费。
+- `--root <dir>`：在临时副本或测试根目录中执行校验/构建。
+- `--rules <file>`：覆盖 `config/content-rules.json`。
+- `--encoding <name>`：`utf-8`（默认）、`utf-8-sig`（允许 BOM）或 `utf8bom`。
+
+### 退出码
+
+| 退出码 | 含义 |
+| --- | --- |
+| `0` | 成功（审计中无断链和不安全链接即视为通过） |
+| `1` | 校验、完整性、schema 或审计失败 |
+| `2` | 配置缺失或无效（`ConfigError`） |
+| `3` | 文件系统 I/O 错误 |
+
+完整的错误码、触发原因与修复建议见 [`docs/error-codes.md`](docs/error-codes.md)。
+
 ## 稳定 Slug 规则
 
 每篇文章以 `content/articles/<slug>.md` 存放。slug 由原文件名（不含 `.md`）生成：将中文冒号 `：` 替换为 `-`，移除其他标点与空白，其余字母、数字、汉字与连字符保留并转小写。slug 需匹配 `config/layout.json` 中的 `slugPattern`，且在清单中唯一。
