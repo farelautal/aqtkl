@@ -148,7 +148,21 @@ node scripts/rollback.mjs [--dry-run] [--force]
 
 四组规则类别：
 
-需要 Node.js 20 及以上版本（当前使用 Node.js 22 原生 ESM，无需安装第三方依赖）。
+| 类别 | 严重级别 | 示例模式 |
+| --- | --- | --- |
+| `regulated_gambling` | `high` | 快3、彩票、购彩、投注、赔率、倍投、彩神、大发、娱乐中心 |
+| `download_cta` | `high` | app下载、下载安装、客户端下载、官网入口、立即下载 |
+| `invitation_code_cta` | `high` | 邀请码、直属邀请、导师计划、带单、加群、代理、首存 |
+| `high_risk_claims` | `critical` | 必中、稳赚、包赔、回血、上岸、必死、内部计划 |
+
+审查步骤：
+
+1. 运行 `npm run audit:dry-run` 预览计数，或 `npm run audit -- --json` 获取完整诊断。
+2. 检查 `data/review-queue.json` 中每条记录的 `path`、`slug`、`status`（`pending_review`）、`severity`、`categories`、`matchCount`、`checksum` 与最多 10 条 `findings`（含行号与上下文片段）。
+3. 按 `action: hold_for_review` 暂停自动发布；人工复核确认处置（保留归档/脱敏/移除）后再更新状态。
+4. 处理完成后重跑 `npm run audit` 刷新报告。审查队列非空仅是警告，不会导致构建失败；清洗器本身也不会改写源文件。
+
+## 目录索引与增量构建
 
 ```bash
 npm test                 # 运行全部单元测试
