@@ -183,3 +183,28 @@ node scripts/build-index/index.mjs --dry-run --json
 4. 如需回到新布局，将还原后的原始文件重新按清单中的 `destinationPath` 放回 `content/articles/`，然后执行 `npm run verify`。
 
 回滚脚本不会删除 `content/articles/` 中的文件或修改配置与清单；它是非破坏性的复制还原操作。
+
+## 故障排查
+
+| 症状 / 错误码 | 原因 | 处理方式 |
+| --- | --- | --- |
+| `CHECKSUM_MISMATCH` / `SIZE_MISMATCH` / `LINE_MISMATCH` | 文章被修改而清单仍是基线校验和 | 若为有意修改，更新清单中 `sha256`/`bytes`/`lineCount`（例如运行 `npm run frontmatter`）；否则用 `npm run rollback` 恢复原文 |
+| `UNMANAGED_ARTICLE` | `content/articles/` 中存在未登记 `.md` | 在清单中登记或从目录移除 |
+| `DESTINATION_EXISTS` | 根目录已有同名文件，回滚拒绝覆盖 | 备份/删除冲突文件，或明确使用 `node scripts/rollback.mjs --force` |
+| `INVALID_UTF8` / `NULL_BYTE` / `CONTROL_CHARACTERS` | 编码非 UTF-8 或含二进制字符 | 重新以 UTF-8 保存并清理控制字符 |
+| `BODY_TOO_LARGE` / `LINE_TOO_LONG` / `FRONTMATTER_TOO_LARGE` | 超过 `config/content-rules.json` 限额 | 拆分或裁剪文章/frontmatter |
+| `MISSING_FIELD` / `UNKNOWN_FIELD` / `DUPLICATE_ITEM` | frontmatter 不满足 schema | 对照 `docs/content-schema.md` 补齐必填字段、删除未知键或去重标签 |
+| `MISSING_PUBLISH_DATE` | 无法从遗留正文推导日期 | 手动添加 frontmatter 或正文中的 `MM-DD(yyyy-mm-dd) HH:MM` 日期行 |
+| `BROKEN_INTERNAL_LINK` / `UNSAFE_LINK_SCHEME` | 内部锚点/目标不存在或链接协议被禁止 | 修复链接目标；外链仅允许 `http`、`https`、`mailto`、`tel` |
+| `STATE_DRIFT` / `ARTICLE_DRIFT` | 增量状态与当前文章校验和不一致 | 运行 `npm run build-index:full` |
+| `RULES_READ_FAILED` / `INVALID_CONFIG` / `INVALID_BUILD_OPTIONS` | 配置文件缺失、JSON 错误或 `schemaVersion` 不匹配 | 检查对应 `config/*.json` 的语法与版本（当前均为 `1`） |
+
+排查建议：优先使用 `--json` 获取 `field`、`line`、`expected`、`actual` 与 `hint` 诊断；对临时副本可使用 `--root <dir>` 隔离验证。完整错误码见 [`docs/error-codes.md`](docs/error-codes.md)。
+
+## 延伸文档
+
+- [`docs/architecture.md`](docs/architecture.md) — 模块分层、数据流与设计原则
+- [`docs/content-schema.md`](docs/content-schema.md) — frontmatter 语法、字段约束与校验层级
+- [`docs/error-codes.md`](docs/error-codes.md) — 退出码、错误码与修复建议
+- [`docs/migration-guide.md`](docs/migration-guide.md) — 从原始扁平布局迁移、升级与回滚步骤
+- [`CHANGELOG.md`](CHANGELOG.md) — 版本历史、破坏性变更与升级说明
