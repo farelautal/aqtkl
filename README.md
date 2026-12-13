@@ -165,10 +165,10 @@ node scripts/rollback.mjs [--dry-run] [--force]
 ## 目录索引与增量构建
 
 ```bash
-npm test                 # 运行全部单元测试
-npm run verify           # 校验目录布局、清单一致性与正文校验和
-npm run rollback:dry-run # 预览回滚，不写文件
-npm run rollback         # 按清单把文章还原到仓库根目录
+npm run build-index                # 基于 build-state.json 的 SHA-256 仅重处理变更文章
+npm run build-index:verify         # 校验产物存在与目录校验和
+npm run build-index:full           # 完整重建并刷新状态
+node scripts/build-index/index.mjs --dry-run --json
 ```
 
 `verify` 会检查：配置与清单 schema、路径安全性（禁止绝对路径与 `..` 穿越）、slug 格式与唯一性、目标文件存在性、SHA-256/字节数/行数一致性、是否存在未登记的文章文件，以及根文档是否齐备。
