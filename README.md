@@ -171,7 +171,7 @@ npm run build-index:full           # 完整重建并刷新状态
 node scripts/build-index/index.mjs --dry-run --json
 ```
 
-`verify` 会检查：配置与清单 schema、路径安全性（禁止绝对路径与 `..` 穿越）、slug 格式与唯一性、目标文件存在性、SHA-256/字节数/行数一致性、是否存在未登记的文章文件，以及根文档是否齐备。
+`config/build-options.json` 控制 `data/catalog.json`（目录数据）、`data/build-index.json`（标签/分类/source/slug 索引与文件校验和）及 `data/build-state.json`（增量状态）的生成。当状态文件损坏或文章绕过流程被外部修改时，会出现 `STATE_DRIFT` / `ARTICLE_DRIFT`，使用 `npm run build-index:full` 恢复。
 
 ## 回滚步骤
 
