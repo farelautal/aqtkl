@@ -14,9 +14,16 @@
 ├── CHANGELOG.md                    # 变更记录
 ├── package.json                    # 仓库脚本与元信息
 ├── config/
-│   ├── layout.json                 # 目录与 slug 规则配置
-│   └── migration-manifest.json     # 原始路径 -> 目标路径的映射与校验信息
-├── scripts/
+│   ├── layout.json                 # 目录、slug 规则与根文档路径
+│   ├── migration-manifest.json     # 原始路径 -> 目标路径的映射与校验信息
+│   ├── content-rules.json          # 编码/体积/日期/slug/文件名边界规则
+│   ├── content-schema.json         # YAML frontmatter 必需字段与约束
+│   ├── compliance-rules.json       # 高风险主题与 CTA 匹配规则
+│   ├── sanitizer-rules.json        # HTML/链接清洗白名单与黑名单
+│   └── build-options.json          # 确定性目录生成与增量构建选项
+├── content/
+│   └── articles/                   # 10 篇稳定 slug 的文章
+├── scripts/                        # CLI 入口与 layout-core 共享库
 │   ├── layout-core.mjs             # 布局校验与回滚核心逻辑
 │   ├── verify-layout.mjs           # 校验 CLI
 │   └── rollback.mjs                # 回滚 CLI
