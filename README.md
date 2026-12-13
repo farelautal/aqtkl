@@ -110,7 +110,7 @@ node scripts/rollback.mjs [--dry-run] [--force]
 
 ## 稳定 Slug 规则
 
-每篇文章以 `content/articles/<slug>.md` 存放。slug 由原文件名（不含 `.md`）生成：将中文冒号 `：` 替换为 `-`，移除其他标点与空白，其余字母、数字、汉字与连字符保留并转小写。slug 需匹配 `config/layout.json` 中的 `slugPattern`，且在清单中唯一。
+每篇文章以 `content/articles/<slug>.md` 存放。slug 由原文件名（不含 `.md`）生成：将中文冒号 `：` 替换为 `-`，移除其他标点与空白，其余字母、数字、汉字与连字符保留并转小写。slug 需匹配 `config/layout.json` 中的 `slugPattern`（同时见 `config/content-rules.json`），且在清单中唯一。
 
 ## 清单字段（`config/migration-manifest.json`）
 
