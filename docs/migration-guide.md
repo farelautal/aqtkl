@@ -80,3 +80,25 @@ If you are applying the migration to a copy of the original flat layout:
 4. Optionally add frontmatter with `node scripts/add-frontmatter/index.mjs --dry-run` first, then without `--dry-run`; run `npm run validate -- --check` to enforce schema compliance.
 5. Generate derived artifacts: `npm run build-index`, `npm run audit`, and `npm run audit:dry-run` for a preview.
 
+## 6. Rolling Back to the Original Flat Layout
+
+Rollback is non-destructive (it copies files back to the root; it does not delete `content/articles/` or modify configs):
+
+```bash
+npm run rollback:dry-run     # preview
+npm run rollback             # restore the 10 original filenames at repo root
+```
+
+- If a root file already exists, rollback refuses to overwrite it with `DESTINATION_EXISTS`. Use `node scripts/rollback.mjs --force` only when you explicitly want to overwrite.
+- Rollback verifies each article's SHA-256 against the manifest before copying, refusing to restore modified content.
+- To return to the structured layout, move the restored root files back to their `destinationPath` entries and run `npm run verify`.
+
+## 7. Breaking Changes Summary
+
+| Area | Before | After | Action |
+| --- | --- | --- | --- |
+| Article location | `./<original-name>.md` | `content/articles/<slug>.md` | Update references to slugs |
+| Filename punctuation | Full-width colon `：` | Hyphen `-` | Use manifest slug mapping |
+| Integrity | None | SHA-256 manifest + `npm run verify` | Keep manifest in sync when intentionally editing |
+| Metadata | None | YAML frontmatter schema (opt-in `--check`) | Run `add-frontmatter` before `--check` |
+| Tooling | `verify` / `rollback` | `validate`, `build-index`, `audit`, `test`, `verify` | Use `npm run` scripts |
