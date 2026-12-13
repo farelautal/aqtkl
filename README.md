@@ -118,6 +118,7 @@ node scripts/rollback.mjs [--dry-run] [--force]
 | --- | --- |
 | `schemaVersion` | 清单格式版本，当前为 `1` |
 | `generatedOn` | 清单生成日期（`2026-10-20`） |
+| `configPath` | 关联的布局配置路径（`config/layout.json`） |
 | `entryCount` | 条目数量，须与 `entries.length` 一致 |
 | `entries[].originalPath` | 迁移前仓库根目录下的原始文件名 |
 | `entries[].destinationPath` | 迁移后的相对路径，形如 `content/articles/<slug>.md` |
