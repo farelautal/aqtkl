@@ -123,7 +123,7 @@ node scripts/rollback.mjs [--dry-run] [--force]
 | `entries[].originalPath` | 迁移前仓库根目录下的原始文件名 |
 | `entries[].destinationPath` | 迁移后的相对路径，形如 `content/articles/<slug>.md` |
 | `entries[].slug` | 稳定文章标识 |
-| `entries[].sha256` | 文章正文 SHA-256 摘要 |
+| `entries[].sha256` | 文章内容 SHA-256 摘要 |
 | `entries[].bytes` | 文件字节数 |
 | `entries[].lineCount` | 文件行数 |
 | `entries[].status` | 迁移状态，基线为 `moved` |
