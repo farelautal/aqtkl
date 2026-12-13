@@ -128,7 +128,25 @@ node scripts/rollback.mjs [--dry-run] [--force]
 | `entries[].lineCount` | 文件行数 |
 | `entries[].status` | 迁移状态，基线为 `moved` |
 
-## 使用方法
+`verify` 会检查：配置与清单 schema、路径安全性（禁止绝对路径与 `..` 穿越）、slug 格式与唯一性、目标文件存在性、SHA-256/字节数/行数一致性、是否存在未登记的文章文件，以及根文档是否齐备。
+
+## 内容校验与 Schema
+
+内容约束按层次拆分，全部由 `config/*.json` 声明（`schemaVersion: 1`）：
+
+1. **核心边界**（`config/content-rules.json`）：严格 UTF-8、拒绝 NUL 字节、控制字符比例 <= 0.01；正文 1..2,000,000 字节 / <= 1,000,000 字符 / <= 20,000 行 / 单行 <= 10,000 字符；frontmatter <= 16,384 字节且 <= 200 行；日期范围 `2000-01-01`..`2100-12-31`；slug 最长 200 且唯一；文件名最长 255、仅 `.md`、拒绝路径分隔符与保留设备名。
+2. **Frontmatter schema**（`config/content-schema.json`）：必填 `title`、`category`、`publish_date`、`slug`、`tags`、`source_filename`；`additionalFields: reject`。详见 [`docs/content-schema.md`](docs/content-schema.md)。
+3. **路径安全**（`src/utils/path-safety/`）：所有相对路径与文件名在读写前经过守卫，拒绝绝对路径、`..` 穿越与 Windows 保留名。
+4. **构建选项**（`config/build-options.json`）：标题/标签 NFKC 归一化、空白折叠、控制字符清理、标签去重排序、目录排序（`slug` 升序）与增量校验。
+
+## 合规审查流程
+
+`npm run audit` 在**内存中**清洗文章并检查链接与合规风险，不修改文章正文，只生成两份结构化报告：
+
+- `data/link-report.json`：内部链接/锚点完整性、外链数量与主机分布（如 `i.postimg.cc`）、不安全协议统计。审计通过条件为 `brokenInternalLinks === 0 && unsafeLinks === 0`。
+- `data/review-queue.json`：按 `config/compliance-rules.json` 匹配高风险内容，策略为 `flag_for_review` / `hold_for_review`。
+
+四组规则类别：
 
 需要 Node.js 20 及以上版本（当前使用 Node.js 22 原生 ESM，无需安装第三方依赖）。
 
