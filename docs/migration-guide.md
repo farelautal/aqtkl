@@ -61,3 +61,22 @@ Example:
 
 `config/migration-manifest.json` records `originalPath`, `destinationPath`, `slug`, `sha256`, `bytes`, `lineCount`, and `status` for every migrated article. `npm run verify` checks that each destination file still matches the recorded SHA-256, byte count, and line count, and that no unregistered `.md` files exist under `content/articles/`.
 
+## 5. Upgrade / Adoption Steps
+
+For a checkout that already contains the new layout:
+
+```bash
+npm test
+npm run verify
+npm run validate
+npm run build-index:verify
+```
+
+If you are applying the migration to a copy of the original flat layout:
+
+1. Move each root `2026*曼波专栏.md` to `content/articles/<slug>.md` according to `config/migration-manifest.json`.
+2. Confirm byte-for-byte integrity with `npm run verify` (SHA-256 must match the manifest, proving body content was not altered).
+3. Run `npm run validate` to check encoding, size, path, and slug boundaries.
+4. Optionally add frontmatter with `node scripts/add-frontmatter/index.mjs --dry-run` first, then without `--dry-run`; run `npm run validate -- --check` to enforce schema compliance.
+5. Generate derived artifacts: `npm run build-index`, `npm run audit`, and `npm run audit:dry-run` for a preview.
+
